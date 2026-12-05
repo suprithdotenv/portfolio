@@ -1,0 +1,229 @@
+---
+/**
+ * Who am I, as one workspace: a single code editor with a collapsible file tree, closable tabs and a status bar.
+ * Every line is real copy from src/data/site.ts. Nothing here runs. The only live things are the line under the pointer,
+ * the files you open, and the lines that link to other files.
+ */
+import { person, skillGroups, facts } from '../data/site';
+
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const KW = /^(export|const)$/;
+/** a very small TypeScript highlighter: comments, strings, keywords, numbers, punctuation */
+const ts = (line: string) => {
+  const t = line.trim();
+  if (/^(\/\/|\/\*|\*)/.test(t)) return `<i class="c">${esc(line)}</i>`;
+  let out = '', i = 0;
+  const re = /('[^']*'|"[^"]*")|(\/\/.*$)|(\b[A-Za-z_]+\b)|(\b\d+\b)|([{}[\]:;,=])/g;
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(line))) {
+    out += esc(line.slice(i, m.index)); i = m.index + m[0].length;
+    if (m[1]) out += `<i class="s">${esc(m[1])}</i>`;
+    else if (m[2]) out += `<i class="c tc">${esc(m[2])}</i>`;
+    else if (m[3]) out += KW.test(m[3]) ? `<i class="k">${m[3]}</i>` : `<i class="v">${m[3]}</i>`;
+    else if (m[4]) out += `<i class="n">${m[4]}</i>`;
+    else out += `<i class="p">${esc(m[5])}</i>`;
+  }
+  return out + esc(line.slice(i));
+};
+const keyOf = (s: string) => s.toLowerCase().replace(/[^a-z]+/g, '_').replace(/^_|_$/g, '');
+const json = (line: string) => esc(line)
+  .replace(/^(\s*)(&quot;|")([a-z_]+)(&quot;|")/, (_, a, q1, k) => `${a}<i class="v">"${k}"</i>`)
+  .replace(/: ("[^"]*")/, (_, v) => `: <i class="s">${v}</i>`)
+  .replace(/: (\d+)/, (_, n) => `: <i class="n">${n}</i>`)
+  .replace(/([{}[\],:])/g, '<i class="p">$1</i>');
+
+const total = skillGroups.reduce((n, g) => n + g.skills.length, 0);
+type Row = { html: string; go?: string };
+const R = (l: string): Row => ({ html: ts(l) });
+const aboutTs: Row[] = [
+  { html: `<i class="k">import</i> <i class="p">{</i> <i class="v">principles</i> <i class="p">}</i> <i class="k">from</i> <i class="s">'../notes/principles.md'</i><i class="p">;</i>`, go: 'principles' },
+  { html: `<i class="k">import</i> <i class="p">{</i> <i class="v">stack</i> <i class="p">}</i> <i class="k">from</i> <i class="s">'./stack'</i><i class="p">;</i>`, go: 'stack' },
+  R(''),
+  ...[
+    '/**',
+    ' * I like problems that don’t fit inside a tutorial.',
+    ' * The ocean has no road network. A candidate’s skills',
+    ' * shouldn’t be scored against their accommodations.',
+    ' * A drone doesn’t wait for your model to finish thinking.',
+    ' */',
+    'export const suprith = {',
+    `  name: '${person.name}',`,
+    `  studies: 'engineering, second year',`,
+    `  college: '${person.collegeShort}, ${person.city}',`,
+    `  builds: 'systems that meet a real constraint',`,
+    `  habit: 'model the real constraint',`,
+    '};',
+  ].map(R),
+];
+const stackTs: Row[] = [
+  { html: `<i class="c">// ${total} technologies I have used in the projects below, grouped by area</i>` },
+  R('export const stack = {'),
+  ...skillGroups.map((g) => R(`  ${keyOf(g.title)}: [${g.skills.map((x) => `'${x.name}'`).join(', ')}],`)),
+  R('};'),
+];
+const principles: [string, string, string][] = [
+  ['Model the real constraint', 'Coastlines, accommodations, sensor latency. The interesting part of a problem is usually the part a tutorial leaves out.', 'VoyageIQ · NexAbility'],
+  ['Baseline before cleverness', 'A tuned Kalman filter before a neural net, Dijkstra before heuristics. Know what “good” looks like first.', 'ASTRA Chronus'],
+  ['Check the answer', 'If it routes ships, every segment is checked against the coastline. If it answers questions, every claim is checked against the page.', 'VoyageIQ · Retrieva'],
+  ['Build it with people', 'Technical teams, shared interfaces, code other engineers can read in a pull request.', 'ASTRA · NexAbility'],
+];
+const mdRows: Row[] = [{ html: '<i class="h">#</i> <i class="t">How I work</i>' }, { html: '' }];
+principles.forEach(([t, d, s], i) => {
+  mdRows.push({ html: `<i class="h">##</i> <i class="n">${i + 1}.</i> <i class="t">${esc(t)}</i>` });
+  mdRows.push({ html: esc(d) });
+  mdRows.push({ html: `<i class="p">&gt;</i> <i class="s">${esc(s)}</i>` });
+  mdRows.push({ html: '' });
+});
+mdRows.pop();
+const factsJson: Row[] = [
+  '{',
+  ...facts.map((f, i) => `  "${keyOf(f.label)}": ${/^\d+$/.test(f.n) ? f.n : `"${f.n}"`}${i < facts.length - 1 ? ',' : ''}`),
+  '}',
+].map((l) => ({ html: json(l) }));
+const link = (href: string, text: string, ext = true) => `<a href="${href}"${ext ? ' rel="noopener"' : ''}>${esc(text)}</a>`;
+const contactMd: Row[] = [
+  { html: '<i class="h">#</i> <i class="t">Say hello</i>' },
+  { html: '' },
+  { html: 'Happy to talk about engineering problems, internships and teams.' },
+  { html: '' },
+  { html: `<i class="p">-</i> <i class="v">Email</i>  ${link(`mailto:${person.email}`, person.email, false)}` },
+  { html: `<i class="p">-</i> <i class="v">GitHub</i>  ${link(person.github, `github.com/${person.githubHandle}`)}` },
+  { html: `<i class="p">-</i> <i class="v">Team</i>  ${link('https://github.com/ASTRA-BMSIT', 'github.com/ASTRA-BMSIT')}` },
+];
+type F = { id: string; name: string; dir: string; lang: string; rows: Row[]; open: boolean; kind: 'src' | 'md' };
+const files: F[] = [
+  { id: 'about', name: 'about.ts', dir: 'src', lang: 'TypeScript', rows: aboutTs, open: true, kind: 'src' },
+  { id: 'stack', name: 'stack.ts', dir: 'src', lang: 'TypeScript', rows: stackTs, open: true, kind: 'src' },
+  { id: 'principles', name: 'principles.md', dir: 'notes', lang: 'Markdown', rows: mdRows, open: true, kind: 'md' },
+  { id: 'facts', name: 'facts.json', dir: 'notes', lang: 'JSON', rows: factsJson, open: false, kind: 'src' },
+  { id: 'contact', name: 'contact.md', dir: '', lang: 'Markdown', rows: contactMd, open: false, kind: 'md' },
+];
+const dirs = ['src', 'notes'];
+const icon = (n: string) => (n.endsWith('.ts') ? 'TS' : n.endsWith('.md') ? 'MD' : '{}');
+---
+<section class="about" id="about" data-about>
+  <div class="wrap">
+    <h2 class="h2 head" data-words>Who am I?<br /><span class="tone">Open a file.</span></h2>
+
+    <div class="win" data-win data-reveal>
+      <div class="bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="ttl" data-title>suprith / src / about.ts</span><span class="hint" aria-hidden="true">click files · click tabs · click linked lines</span></div>
+      <div class="body">
+        <nav class="tree" aria-label="Files">
+          <p class="dir">suprith</p>
+          <ul>
+            {dirs.map((d) => (
+              <li class="fold" data-fold={d}>
+                <button type="button" class="dirbtn" aria-expanded="true" data-dirbtn={d}><span class="chev" aria-hidden="true">▾</span>{d}/</button>
+                <ul>
+                  {files.filter((f) => f.dir === d).map((f) => (
+                    <li><button type="button" class="file" data-file={f.id} aria-pressed={f.id === 'about' ? 'true' : 'false'}><span class="ic" aria-hidden="true">{icon(f.name)}</span>{f.name}</button></li>
+                  ))}
+                </ul>
+              </li>
+            ))}
+            {files.filter((f) => !f.dir).map((f) => (
+              <li><button type="button" class="file root" data-file={f.id} aria-pressed="false"><span class="ic" aria-hidden="true">{icon(f.name)}</span>{f.name}</button></li>
+            ))}
+          </ul>
+        </nav>
+        <div class="main">
+          <div class="tabs" role="tablist" aria-label="Open files">
+            {files.map((f) => (
+              <span class="tabw" data-tabw={f.id} hidden={!f.open}>
+                <button type="button" class="tab" role="tab" id={`tb-${f.id}`} aria-selected={f.id === 'about' ? 'true' : 'false'} aria-controls={`pn-${f.id}`} tabindex={f.id === 'about' ? 0 : -1} data-tab={f.id}><span class="ic" aria-hidden="true">{icon(f.name)}</span>{f.name}</button>
+                <button type="button" class="x" data-close={f.id} aria-label={`Close ${f.name}`}>×</button>
+              </span>
+            ))}
+          </div>
+          <p class="crumb" data-crumb aria-hidden="true">suprith <b>›</b> src <b>›</b> about.ts</p>
+          <div class="scroll" data-lenis-prevent>
+            {files.map((f) => (
+              <ol class="code" role="tabpanel" id={`pn-${f.id}`} aria-labelledby={`tb-${f.id}`} data-panel={f.id} data-lang={f.lang} data-kind={f.kind} tabindex="0" hidden={f.id !== 'about'}>
+                {f.rows.map((r, n) => (
+                  <li data-ln={n + 1} data-go={r.go} class={r.go ? 'go' : undefined}><span class="no" aria-hidden="true">{n + 1}</span><code set:html={r.html || '&nbsp;'} /></li>
+                ))}
+              </ol>
+            ))}
+            <p class="empty" data-empty hidden>No file open. Pick one from the tree.</p>
+          </div>
+        </div>
+      </div>
+      <div class="sbar"><span data-pos>Ln 1, Col 1</span><span data-kindlabel>TypeScript</span><span>UTF-8</span><span class="sp">{person.collegeShort} · {person.city}</span></div>
+    </div>
+  </div>
+</section>
+<style>
+  .about { padding-block: clamp(5rem, 11vw, 11rem); background: var(--surface); }
+  .head { margin-bottom: clamp(2rem, 4vw, 4rem); }
+  .win { background: #151515; color: #e9e9e9; border-radius: 14px; border: 1px solid #ffffff1a; box-shadow: 0 50px 100px -50px rgb(0 0 0 / 0.7), 0 2px 0 #ffffff0d inset; overflow: hidden; }
+  .bar { display: flex; align-items: center; gap: 0.9rem; padding: 0.7rem 1rem; border-bottom: 1px solid #ffffff14; background: #1b1b1b; }
+  .dots { display: flex; gap: 0.4rem; } .dots i { width: 0.65rem; height: 0.65rem; border-radius: 50%; background: #ffffff2b; transition: background 0.3s; }
+  .win:hover .dots i:first-child { background: var(--accent); } .win:hover .dots i:nth-child(2) { background: #e0b341; } .win:hover .dots i:nth-child(3) { background: #4fb26a; }
+  .ttl { font: 500 0.8rem var(--mono); color: #bcbcbc; }
+  .hint { margin-left: auto; font: 500 0.72rem var(--mono); color: #939393; }
+
+  .body { display: grid; grid-template-columns: 14.5rem minmax(0, 1fr); height: clamp(30rem, 70vh, 38rem); }
+  .tree { border-right: 1px solid #ffffff14; padding: 1rem 0.6rem; background: #181818; overflow: auto; }
+  .dir { font: 600 0.76rem var(--mono); color: #a0a0a0; padding: 0 0.5rem 0.55rem; text-transform: none; }
+  .tree ul { display: grid; gap: 0.1rem; }
+  .tree .fold > ul { padding-left: 0.5rem; border-left: 1px solid #ffffff18; margin-left: 0.9rem; transition: opacity 0.2s; }
+  .tree .fold.shut > ul { display: none; }
+  .dirbtn, .file { width: 100%; text-align: left; display: flex; gap: 0.5rem; align-items: center; font: 500 0.86rem var(--mono); color: #dadada; padding: 0.42rem 0.5rem; border-radius: 5px; transition: background 0.2s, color 0.2s, transform 0.3s var(--ease); }
+  .dirbtn { color: #e9e9e9; font-weight: 600; }
+  .chev { display: inline-block; width: 0.8rem; font-size: 0.7rem; color: #8e8e8e; transition: transform 0.25s var(--ease); }
+  .fold.shut .chev { transform: rotate(-90deg); }
+  .dirbtn:hover, .file:hover { background: #ffffff12; }
+  .file:hover { transform: translateX(3px); }
+  .file[aria-pressed='true'] { background: #ffffff1c; color: #fff; }
+  .file.root { padding-left: 0.5rem; }
+  .ic { font-size: 0.55rem; font-weight: 700; color: var(--accent); letter-spacing: 0.02em; min-width: 1.1rem; }
+  .main { min-width: 0; display: grid; grid-template-rows: auto auto minmax(0, 1fr); }
+  .tabs { display: flex; border-bottom: 1px solid #ffffff14; background: #181818; overflow-x: auto; scrollbar-width: none; }
+  .tabw { display: flex; align-items: stretch; border-right: 1px solid #ffffff10; position: relative; }
+  .tabw[hidden] { display: none; }
+  .tab { font: 500 0.84rem var(--mono); color: #b0b0b0; padding: 0.7rem 0.4rem 0.7rem 1rem; white-space: nowrap; display: flex; gap: 0.5rem; align-items: center; transition: color 0.2s; }
+  .tab:hover { color: #fff; }
+  .x { color: #6d6d6d; font-size: 1rem; line-height: 1; padding: 0 0.7rem; transition: color 0.2s, background 0.2s; }
+  .x:hover { color: #fff; background: #ffffff14; }
+  .tabw:has([aria-selected='true']) { background: #151515; }
+  .tab[aria-selected='true'] { color: #fff; }
+  .tabw:has([aria-selected='true'])::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 2px; background: var(--accent); }
+  .crumb { font: 500 0.76rem var(--mono); color: #9a9a9a; padding: 0.45rem 1rem; border-bottom: 1px solid #ffffff0d; }
+  .crumb b { color: #4d4d4d; font-weight: 400; margin: 0 0.2rem; }
+  .scroll { overflow: auto; min-height: 0; scrollbar-width: thin; scrollbar-color: #3a3a3a transparent; }
+  .code { padding: 0.8rem 0 1.4rem; font: 400 clamp(0.95rem, 0.5vw + 0.82rem, 1.08rem)/1.8 var(--mono); outline: none; }
+  .code[hidden] { display: none; }
+  .code li { display: grid; grid-template-columns: 3.6rem minmax(0, 1fr); align-items: start; position: relative; padding-right: 1.4rem; transition: background 0.15s; }
+  .code li:hover, .code li.cur { background: #ffffff0d; }
+  .code li:hover::before, .code li.cur::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: var(--accent); }
+  .no { text-align: right; padding-right: 1.1rem; color: #8d8d8d; user-select: none; font-size: 0.82rem; }
+  .code li:hover .no, .code li.cur .no { color: #cfcfcf; }
+  .code code { font: inherit; white-space: pre-wrap; overflow-wrap: anywhere; color: #e9e9e9; }
+  .code[data-kind='md'] code { white-space: normal; }
+  .code :global(i) { font-style: normal; }
+  .code :global(.c) { color: #a0a0a0; } .code :global(.k) { color: var(--accent); } .code :global(.s) { color: #ffb59e; }
+  .code :global(.n) { color: #ff7a4d; } .code :global(.p) { color: #9a9a9a; } .code :global(.v) { color: #fff; }
+  .code :global(.h) { color: var(--accent); font-weight: 700; } .code :global(.t) { color: #fff; font-weight: 700; }
+  .code :global(a) { color: #ffb59e; text-decoration: underline; text-decoration-color: #ffb59e66; text-underline-offset: 3px; transition: text-decoration-color 0.2s, color 0.2s; }
+  .code :global(a:hover), .code :global(a:focus-visible) { color: #fff; text-decoration-color: var(--accent); outline: none; }
+  .code li.go { cursor: pointer; }
+  .code li.go:hover code::after { content: '  ↵ open'; color: var(--accent); font-size: 0.7rem; }
+  .code li.go code .s { text-decoration: underline; text-decoration-color: #ffb59e55; text-underline-offset: 3px; }
+  .empty { padding: 2rem 1.4rem; font: 500 0.8rem var(--mono); color: #7f7f7f; }
+  .code:focus-visible { box-shadow: inset 0 0 0 2px #ffffff40; }
+  .sbar { display: flex; gap: 1.4rem; padding: 0.42rem 1rem; border-top: 1px solid #ffffff14; background: var(--accent-ui); color: #fff; font: 500 0.76rem var(--mono); }
+  .sbar .sp { margin-left: auto; }
+
+  @media (max-width: 720px) {
+    .hint { display: none; }
+    .body { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); height: 36rem; }
+    .tree { border-right: 0; border-bottom: 1px solid #ffffff14; padding: 0.5rem; }
+    .tree .dir { display: none; }
+    .tree ul, .tree .fold > ul { display: flex; flex-wrap: wrap; border: 0; margin: 0; padding: 0; gap: 0.2rem; }
+    .tree .fold { display: contents; } .dirbtn { display: none; }
+    .tree .fold.shut > ul { display: flex; }
+    .file { width: auto; } .file:hover { transform: none; }
+    .code { font-size: 0.9rem; line-height: 1.75; } .code li { grid-template-columns: 2.5rem minmax(0, 1fr); padding-right: 0.8rem; } .no { padding-right: 0.7rem; font-size: 0.78rem; }
+    .crumb { display: none; } .sbar .sp { display: none; }
+  }
+</style>
