@@ -1,0 +1,8 @@
+---
+/** Clearly-marked slot for a real asset Suprith still needs to supply. Never replace with generated imagery. */
+interface Props { label: string; ratio?: string; class?: string }
+const { label, ratio = '16 / 10', class: cls = '' } = Astro.props;
+---
+<div class={`pending mono ${cls}`} style={`aspect-ratio:${ratio}`} role="img" aria-label={`Placeholder: ${label} (image pending)`}>
+  <span><b>Asset pending</b>{label}</span>
+</div>

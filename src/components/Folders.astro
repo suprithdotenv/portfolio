@@ -1,0 +1,239 @@
+---
+import { projects, showcase } from '../data/site';
+import FolderVis from './FolderVis.astro';
+
+/* Each folder's paper comes from the site palette (hero orange, ink, tone grey, ground). White text on every
+   paper meets 4.5:1 or is large display type. */
+const skin: Record<string, { paper: string; back: string; ink: string; x: string; y: string; w: string; r: string; z: number }> = {
+  'yapp':           { paper: '#f6f6f6', back: '#cfcfcf', ink: '#121212', x: '2%',  y: '9%',  w: '23%', r: '-4deg',  z: 2 },
+  'voyageiq':       { paper: '#d93800', back: '#a82a00', ink: '#ffffff', x: '27%', y: '0%',  w: '30%', r: '1.5deg', z: 3 },
+  'retrieva':       { paper: '#e6e6e6', back: '#b9b9b9', ink: '#121212', x: '61%', y: '6%',  w: '25%', r: '-2.5deg', z: 2 },
+  'astra-chronus':  { paper: '#2a2a2a', back: '#171717', ink: '#ffffff', x: '5%',  y: '53%', w: '26%', r: '3deg',   z: 3 },
+  'nexability':     { paper: '#cc4428', back: '#9c3024', ink: '#ffffff', x: '36%', y: '50%', w: '28%', r: '-2deg',  z: 4 },
+  'interview-room': { paper: '#686868', back: '#4a4a4a', ink: '#ffffff', x: '68%', y: '51%', w: '25%', r: '3.5deg', z: 2 },
+};
+const part = (h: string, i: number) => h.split('|')[i];
+const byId = Object.fromEntries(showcase.map((s) => [s.id, s]));
+const sty = (id: string) => `--paper:${skin[id].paper};--back:${skin[id].back};--fink:${skin[id].ink}`;
+---
+<section class="files dark on-dark" id="files" aria-labelledby="files-h">
+  <div class="wrap">
+    <div class="head">
+      <div>
+        <p class="chip" data-reveal>Project files</p>
+        <h2 class="h2" id="files-h" data-words>Open a folder.<br /><span class="tone">Step inside the project.</span></h2>
+      </div>
+      <p class="lead" data-reveal>Six folders, ordered by repository evidence. Open one for the short version, then take the deep dive for the architecture.</p>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <ul class="desk" data-desk aria-label="Project folders">
+      {projects.map((p, i) => {
+        const k = skin[p.id];
+        return (
+          <li class="fd" data-fd={p.id} style={`${sty(p.id)};--x:${k.x};--y:${k.y};--w:${k.w};--r:${k.r};--z:${k.z}`}>
+            <button type="button" class="fd-btn" data-fd-open={p.id} aria-haspopup="dialog" aria-label={`Open the ${p.name} folder`}>
+              <span class="fd-back"><span class="fd-tab"><b>{p.no}</b>{p.caption}</span></span>
+              <span class="fd-peek" aria-hidden="true"><FolderVis id={p.id} size="mini" /></span>
+              <span class="fd-front">
+                <span class="fd-top"><span>{byId[p.id].chapter}</span><span>{p.year}</span></span>
+                <span class:list={['fd-name', { long: p.name.length > 12 }]} data-kinetic aria-hidden="true">{p.name}</span>
+                <span class="fd-open" aria-hidden="true">Open <i>↗</i></span>
+                <span class="fd-sheen" aria-hidden="true"></span>
+              </span>
+            </button>
+          </li>
+        );
+      })}
+    </ul>
+  </div>
+
+  <!-- the opened folder: moved to <body> by folders.ts so it can cover the page and the rest can go inert -->
+  <div class="fo" data-fo hidden role="dialog" aria-modal="true" aria-label="Project folder" data-lenis-prevent>
+    <div class="fo-veil" data-fo-veil></div>
+    <button type="button" class="fo-close" data-fo-close><span aria-hidden="true">←</span> Back to the folders <kbd aria-hidden="true">Esc</kbd></button>
+    <div class="fo-scroll" data-fo-scroll>
+      <div class="fo-inner">
+        {projects.map((p) => {
+          const s = byId[p.id];
+          return (
+            <div class="set" data-set={p.id} hidden style={sty(p.id)}>
+              <article class="cd cd-ttl" data-cd>
+                <p class="kick">{s.chapter} · {p.no}</p>
+                <h3 class:list={['nm', { long: p.name.length > 12 }]} data-kin-lazy>{p.name}</h3>
+                <p class="hd">{part(p.headline, 0)} <span>{part(p.headline, 1)}</span></p>
+                <p class="when">{s.when}</p>
+                <p class="tags">
+                  {p.badge && <span class="tg">{p.badge}</span>}
+                  {s.team && <span class="tg">{s.team}</span>}
+                  {s.proof && <span class="tg warn">{s.proof}</span>}
+                </p>
+              </article>
+
+              <figure class="cd cd-vis" data-cd>
+                <div class="vis-in"><FolderVis id={p.id} size="full" /></div>
+                <figcaption>{p.note}</figcaption>
+              </figure>
+
+              <article class="cd cd-wha" data-cd>
+                <h4>The problem</h4><p>{p.simple.problem}</p>
+                <h4>What it does</h4><p>{p.simple.does}</p>
+              </article>
+
+              <article class="cd cd-flo" data-cd>
+                <h4>{p.deep.flowTitle}</h4>
+                <ol class="flow">
+                  {p.deep.flow.slice(0, 7).map((n) => <li data-pop><b>{n.label}</b><span>{n.sub}</span></li>)}
+                </ol>
+              </article>
+
+              <article class="cd cd-stk" data-cd>
+                <h4>Built with</h4>
+                <ul class="stk">{p.deep.stack.slice(0, 8).map((x) => <li><i class="sw" aria-hidden="true"></i><b>{x.k}</b><span>{x.v}</span></li>)}</ul>
+              </article>
+
+              <article class="cd cd-min" data-cd>
+                <h4>My part</h4>
+                <p>{p.deep.mine}</p>
+              </article>
+
+              <article class="cd cd-cta" data-cd>
+                <button type="button" class="deep" data-open={p.id} aria-haspopup="dialog">Open the deep dive <span aria-hidden="true">↗</span></button>
+                <p class="lk">{p.links.map((l) => <a href={l.href} rel="noopener">{l.label}</a>)}</p>
+              </article>
+
+              <div class="fo-dock" data-dock aria-hidden="true"></div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  </div>
+</section>
+
+<style is:global>
+  .files { position: relative; background: #121212; color: #fff; padding-block: clamp(4rem, 8vw, 8rem) clamp(4rem, 7vw, 7rem); overflow: clip; }
+  .files::before { /* faint desk grid, same language as the hero's rule lines */
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(90deg, #ffffff0d 1px, transparent 1px) 0 0 / 12.5% 100%, linear-gradient(#ffffff0d 1px, transparent 1px) 0 0 / 100% 25%;
+    mask-image: radial-gradient(80% 70% at 50% 55%, #000, transparent);
+  }
+  .files .head { position: relative; display: flex; justify-content: space-between; align-items: end; gap: 2rem; margin-bottom: clamp(2rem, 5vw, 4rem); flex-wrap: wrap; }
+  .files .head .h2 { margin-top: 1.3rem; }
+  .files .head .lead { max-width: 28ch; color: #d6d6d6; }
+
+  /* ------------------------------------------------------------ desk */
+  .desk { position: relative; height: clamp(40rem, 60vw, 58rem); perspective: 1400px; }
+  .fd { position: absolute; left: var(--x); top: var(--y); width: var(--w); aspect-ratio: 1.34; z-index: var(--z); transform: rotate(var(--r)); transition: opacity 0.5s var(--ease), filter 0.5s var(--ease); }
+  .desk:has(.fd-btn:hover, .fd-btn:focus-visible) .fd:not(:has(.fd-btn:hover, .fd-btn:focus-visible)) { opacity: 0.5; filter: saturate(0.6); }
+  .fd.gone { visibility: hidden; }
+  .fd::after { content: ''; position: absolute; left: 6%; right: 6%; bottom: -4%; height: 12%; background: #000; filter: blur(18px); opacity: 0.55; z-index: -1; transition: opacity 0.5s var(--ease), transform 0.5s var(--ease); }
+  .fd:has(.fd-btn:hover, .fd-btn:focus-visible)::after { opacity: 0.8; transform: translateY(6px) scaleX(1.05); }
+
+  .fd-btn { position: absolute; inset: 0; display: block; width: 100%; text-align: left; transform-style: preserve-3d; color: var(--fink); border-radius: 10px; outline-offset: 8px; }
+  .fd-btn:focus-visible { outline: 2px solid #fff; }
+  .fd-back { position: absolute; inset: 0; background: var(--back); border-radius: 4px 12px 10px 10px; }
+  .fd-tab { position: absolute; left: 0; bottom: 100%; display: flex; gap: 0.55rem; align-items: baseline; padding: 0.5rem 1.5rem 0.4rem 0.9rem; min-width: 46%; background: var(--back); color: var(--fink); border-radius: 10px 10px 0 0; font: 500 0.66rem var(--mono); letter-spacing: 0.02em; clip-path: polygon(0 0, calc(100% - 1.1rem) 0, 100% 100%, 0 100%); white-space: nowrap; }
+  .fd-tab b { font-weight: 700; }
+  .fd-peek { position: absolute; left: 7%; right: 7%; top: 7%; bottom: 32%; background: #fff; border-radius: 5px; overflow: hidden; transform: translateY(10%) rotate(-0.8deg); transition: transform 0.7s var(--ease); box-shadow: 0 -4px 14px #0003; transform-origin: bottom; }
+  .fd-front { position: absolute; left: 0; right: 0; top: 26%; bottom: 0; background: linear-gradient(160deg, color-mix(in srgb, var(--paper) 100%, #fff 8%), var(--paper) 55%); border-radius: 10px 12px 10px 10px; padding: 0.9rem 1.1rem 0.9rem; display: grid; grid-template-rows: auto 1fr auto; transform-origin: 50% 100%; transition: transform 0.7s var(--ease); box-shadow: 0 -1px 0 #ffffff55 inset, 0 12px 28px -12px #000a; overflow: hidden; backface-visibility: hidden; }
+  .fd-top { display: flex; justify-content: space-between; font: 500 0.64rem var(--mono); letter-spacing: 0.02em; opacity: 0.85; }
+  .fd-name { align-self: end; font-size: clamp(1.7rem, 2.9vw, 3.1rem); font-weight: 800; letter-spacing: -0.05em; line-height: 0.92; text-transform: uppercase; }
+  .fd-name.long { font-size: clamp(1.25rem, 2.1vw, 2.2rem); }
+  .fd-open { justify-self: end; margin-top: 0.5rem; font: 600 0.7rem var(--sans); padding: 0.3rem 0.7rem; border-radius: 99px; border: 1px solid currentColor; opacity: 0; transform: translateY(6px); transition: opacity 0.4s var(--ease), transform 0.4s var(--ease); }
+  .fd-sheen { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(18rem circle at var(--mx, 50%) var(--my, 30%), #ffffff38, transparent 60%); opacity: 0; transition: opacity 0.4s; mix-blend-mode: soft-light; }
+  .fd-btn:hover .fd-sheen, .fd-btn:focus-visible .fd-sheen { opacity: 1; }
+  .fd-btn:hover .fd-peek, .fd-btn:focus-visible .fd-peek { transform: translateY(-9%) rotate(-1.6deg); }
+  .fd-btn:hover .fd-front, .fd-btn:focus-visible .fd-front { transform: rotateX(-13deg); }
+  .fd-btn:hover .fd-open, .fd-btn:focus-visible .fd-open { opacity: 1; transform: none; }
+
+  /* small screens: a cascade of overlapping folders, each showing its tab and name */
+  @media (max-width: 899px) {
+    .desk { height: auto; display: grid; gap: 0; perspective: none; padding-top: 2rem; }
+    .fd { position: relative; left: auto; top: auto; width: min(92%, 30rem); margin: 0 0 -0.6rem; transform: rotate(var(--r)); }
+    .fd:nth-child(even) { justify-self: end; }
+    .fd:last-child { margin-bottom: 0; }
+    .desk:has(.fd-btn:hover) .fd:not(:has(.fd-btn:hover)) { opacity: 1; filter: none; }
+  }
+
+  /* ------------------------------------------------------- opened folder */
+  html.fo-open { overflow: hidden; }
+  .fo { position: fixed; inset: 0; z-index: 120; color: #fff; }
+  .fo-veil { position: absolute; inset: 0; background: rgb(12 12 12 / 0.95); backdrop-filter: blur(12px); }
+  .fo-scroll { position: absolute; inset: 0; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+  .fo-inner { min-height: 100%; padding: 4.3rem var(--gutter) 1rem; display: grid; }
+  .fo-close { position: fixed; z-index: 3; top: 1rem; left: var(--gutter); display: inline-flex; gap: 0.6rem; align-items: center; padding: 0.6rem 1rem; border-radius: 99px; background: #fff; color: #121212; font-weight: 650; font-size: 0.85rem; box-shadow: 0 8px 24px #0006; }
+  .fo-close:hover { background: var(--accent-ui); color: #fff; }
+  .fo-close:focus-visible { outline-color: #fff; outline-offset: 4px; }
+  .fo-close kbd { font: 500 0.62rem var(--mono); padding: 0.1rem 0.35rem; border-radius: 4px; background: #0001; }
+  .fo-clone { position: fixed; left: 0; top: 0; z-index: 2; margin: 0; pointer-events: none; transform-origin: 0 0; perspective: 1400px; }
+  .fo-clone .fd-btn { pointer-events: none; }
+  .fo-clone .fd-peek { transform: translateY(-9%); transition: none; }
+  .fo-clone .fd-front { transition: none; }
+
+  .set { display: grid; gap: 0.75rem; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(11.5rem, 1fr)); min-height: calc(100svh - 5.3rem); }
+  .set[data-set='yapp']           { grid-template-areas: 'ttl ttl ttl vis vis vis' 'wha wha flo vis vis vis' 'dock stk flo min cta cta'; }
+  .set[data-set='voyageiq']       { grid-template-areas: 'vis vis vis vis ttl ttl' 'vis vis vis vis wha wha' 'dock flo flo stk min cta'; }
+  .set[data-set='retrieva']       { grid-template-areas: 'vis vis ttl ttl ttl ttl' 'vis vis wha wha stk stk' 'dock flo flo flo min cta'; }
+  .set[data-set='astra-chronus']  { grid-template-areas: 'ttl ttl wha vis vis vis' 'flo flo flo vis vis vis' 'dock stk min min cta cta'; }
+  .set[data-set='nexability']     { grid-template-areas: 'dock ttl ttl ttl wha wha' 'vis vis vis flo flo flo' 'vis vis vis stk min cta'; }
+  .set[data-set='interview-room'] { grid-template-areas: 'ttl ttl vis vis vis vis' 'wha wha vis vis vis vis' 'flo flo stk min cta dock'; }
+  .cd-ttl { grid-area: ttl; } .cd-vis { grid-area: vis; } .cd-wha { grid-area: wha; } .cd-flo { grid-area: flo; }
+  .cd-stk { grid-area: stk; } .cd-min { grid-area: min; } .cd-cta { grid-area: cta; } .fo-dock { grid-area: dock; }
+
+  .cd { position: relative; min-width: 0; min-height: 0; border-radius: 10px; padding: 0.85rem 1rem; overflow: hidden; background: #f6f6f6; color: #121212; will-change: transform; box-shadow: 0 18px 40px -20px #000c; }
+  .cd h4 { font: 500 0.64rem var(--mono); letter-spacing: 0.03em; opacity: 0.7; margin-bottom: 0.3rem; }
+  .cd p { font-size: 0.86rem; line-height: 1.42; letter-spacing: -0.01em; }
+  .cd h4:not(:first-child) { margin-top: 0.8rem; }
+  .cd-ttl { background: var(--paper); color: var(--fink); display: grid; align-content: space-between; gap: 0.5rem; }
+  .cd-ttl .kick { font: 500 0.68rem var(--mono); opacity: 0.85; }
+  .cd-ttl .nm { font-size: clamp(2.2rem, 4.6vw, 4.8rem); font-weight: 800; letter-spacing: -0.05em; line-height: 0.9; text-transform: uppercase; }
+  .cd-ttl .nm.long { font-size: clamp(1.7rem, 3.2vw, 3.3rem); }
+  .cd-ttl .hd { font-size: clamp(0.95rem, 1.2vw, 1.15rem); font-weight: 650; letter-spacing: -0.02em; line-height: 1.15; }
+  .cd-ttl .hd span { opacity: 0.7; }
+  .cd-ttl .when { font: 500 0.66rem var(--mono); opacity: 0.85; line-height: 1.5; }
+  .tags { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+  .tg { font-size: 0.7rem; font-weight: 600; padding: 0.22rem 0.55rem; border-radius: 99px; background: #0003; color: inherit; line-height: 1.3; }
+  .tg.warn { background: #fff; color: #121212; border-radius: 6px; }
+  .cd-vis { padding: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; background: #1c1c1c; color: #cfcfcf; }
+  .cd-vis .vis-in { min-height: 0; padding: 0.7rem; }
+  .cd-vis figcaption { font: 500 0.62rem var(--mono); line-height: 1.45; padding: 0.55rem 0.9rem 0.7rem; border-top: 1px solid #ffffff1f; }
+  .cd-vis .fv { border-radius: 6px; }
+  .cd-flo { background: #1c1c1c; color: #fff; }
+  .cd-flo h4 { color: #cfcfcf; opacity: 1; }
+  .flow { display: flex; flex-wrap: wrap; gap: 0.4rem 0.85rem; }
+  .flow li { position: relative; display: grid; gap: 0.1rem; padding: 0.35rem 0.55rem; border: 1px solid #ffffff2e; border-radius: 6px; background: #262626; min-width: 5.8rem; }
+  .flow li:not(:last-child)::after { content: '→'; position: absolute; right: -0.82rem; top: 50%; transform: translateY(-50%); color: #ed3f03; font-size: 0.78rem; }
+  .flow b { font-size: 0.8rem; letter-spacing: -0.02em; }
+  .flow span { font: 500 0.6rem var(--mono); color: #bdbdbd; line-height: 1.3; }
+  .cd-stk { background: #e6e6e6; }
+  .stk { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.4rem, 1fr)); gap: 0.5rem 0.9rem; align-content: start; }
+  .stk li { display: grid; grid-template-columns: auto 1fr; column-gap: 0.45rem; align-items: baseline; padding-block: 0.15rem; transition: transform 0.3s var(--ease); }
+  .stk .sw { width: 0.55rem; height: 0.55rem; border-radius: 2px; background: var(--paper); box-shadow: inset 0 0 0 1px #12121266; transform: translateY(0.02rem); transition: transform 0.3s var(--ease); }
+  .stk b { font-size: 0.8rem; letter-spacing: -0.02em; line-height: 1.2; }
+  .stk span { grid-column: 2; font: 500 0.6rem/1.35 var(--mono); color: #4d4d4d; }
+  .stk li:hover .sw { transform: translateY(0.02rem) scale(1.5); }
+  .cd-min { background: #242424; color: #f1f1f1; border: 1px solid #ffffff1f; }
+  .cd-min h4 { color: #ffb59e; opacity: 1; }
+  .cd-min p { font-size: 0.78rem; }
+  .cd-cta { background: var(--accent-ui); color: #fff; display: grid; align-content: space-between; gap: 0.7rem; }
+  .deep { display: inline-flex; justify-content: space-between; align-items: center; gap: 0.6rem; padding: 0.7rem 0.9rem; border-radius: 8px; background: #fff; color: #121212; font-weight: 700; font-size: 0.86rem; text-align: left; transition: transform 0.35s var(--ease); }
+  .deep:hover { transform: translateY(-2px); }
+  .deep:focus-visible { outline-color: #fff; outline-offset: 3px; }
+  .cd-cta .lk { display: flex; flex-wrap: wrap; gap: 0.3rem 0.9rem; font-size: 0.78rem; font-weight: 600; }
+  .cd-cta .lk a { text-decoration: underline; text-underline-offset: 3px; }
+  .cd-cta .lk a:focus-visible { outline-color: #fff; }
+
+  /* narrow or short: one scrolling column, cards in reading order */
+  @media (max-width: 999px), (max-height: 659px) {
+    .fo-inner { padding-top: 4.2rem; }
+    .set { display: flex; flex-direction: column; min-height: 0; }
+    .cd { flex: none; }
+    .cd-vis { min-height: 15rem; }
+    .cd-ttl { order: 1; } .cd-vis { order: 2; } .cd-wha { order: 3; } .cd-flo { order: 4; } .cd-stk { order: 5; } .cd-min { order: 6; } .cd-cta { order: 7; }
+    .fo-dock { order: 0; height: 5.5rem; }
+    .fv .frames { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (prefers-reduced-motion: reduce) { .fd, .fd-peek, .fd-front, .fd-open, .deep { transition: none; } }
+</style>

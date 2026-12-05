@@ -1,0 +1,26 @@
+---
+import { tickerGroups } from '../data/site';
+---
+<section class="stack" aria-label="Technologies used across my projects">
+  <h2 class="lbl">Built with</h2>
+  <dl class="groups">
+    {tickerGroups.map((g) => (
+      <div class="g">
+        <dt>{g.label}</dt>
+        <dd><ul>{g.items.map((w) => <li><span>{w}</span></li>)}</ul></dd>
+      </div>
+    ))}
+  </dl>
+</section>
+<style>
+  .stack { display: grid; grid-template-columns: 6rem 1fr; gap: 1.5rem clamp(1.5rem, 4vw, 4rem); align-items: start; background: var(--surface); border-bottom: 1px solid var(--rule); padding: 1.6rem var(--gutter); }
+  .lbl { font-size: 0.68rem; font-weight: 650; text-transform: uppercase; letter-spacing: 0.03em; line-height: 1.2; color: var(--tone); padding-top: 0.2rem; }
+  .groups { display: grid; grid-template-columns: 0.55fr 1.6fr 0.8fr 1.2fr; gap: 1.4rem clamp(1.2rem, 3vw, 3rem); }
+  .g { display: grid; gap: 0.55rem; align-content: start; border-top: 2px solid var(--ink); padding-top: 0.6rem; }
+  dt { font: 500 0.66rem var(--mono); color: var(--tone); }
+  ul { display: flex; flex-wrap: wrap; gap: 0.2rem 1.1rem; }
+  li span { display: inline-block; font-size: clamp(1.05rem, 1.7vw, 1.4rem); font-weight: 700; letter-spacing: -0.03em; line-height: 1.25; white-space: nowrap; transition: color 0.25s var(--ease); }
+  li:hover span { color: var(--accent-text); }
+  @media (max-width: 900px) { .stack { grid-template-columns: 1fr; } .groups { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 480px) { .groups { grid-template-columns: 1fr; } }
+</style>

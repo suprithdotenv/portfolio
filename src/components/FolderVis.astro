@@ -1,0 +1,111 @@
+---
+/**
+ * The visual that belongs to each project. Everything here is a real screenshot of the user's live apps or a
+ * schematic drawn from the code (and captioned as such). Nothing is a fake screenshot.
+ * `mini` is the sheet that peeks out of a closed folder; `full` is the main card in the opened folder.
+ */
+import { Picture } from 'astro:assets';
+import map from '../data/voyage-map.json';
+import yapp from '../assets/shots/yapp-live.png';
+import signs from '../assets/shots/room-signing.png';
+import gloss from '../assets/shots/room-gloss.png';
+
+type Props = { id: string; size: 'mini' | 'full' };
+const { id, size } = Astro.props;
+const full = size === 'full';
+const funnel = [['All chunks', ''], ['12', 'closest by cosine distance'], ['5', 'after cross-encoder rerank'], ['Checked', 'grounded at ≥ 0.70']];
+const statuses = ['AVAILABLE', 'ON_REQUEST', 'NOT_SPECIFIED', 'UNAVAILABLE'];
+const frames = [['CONNECT', 'JWT verified'], ['SEND /app/chat', 'stored as SENT'], ['/user/queue', 'to the recipient only'], ['SEND /app/read', 'marked READ']];
+---
+<div class:list={['fv', `fv-${id}`, size]} data-vis={id}>
+  {id === 'yapp' && (
+    <>
+      <div class="shot"><Picture src={yapp} alt={full ? 'Yapp sign-in screen, from the live deployment' : ''} formats={['avif', 'webp']} widths={full ? [560, 960] : [320, 480]} sizes={full ? '(max-width: 1000px) 90vw, 36rem' : '16rem'} /></div>
+      {full && <ol class="frames" aria-label="One message, as STOMP frames">{frames.map(([a, b]) => <li data-pop><b>{a}</b><span>{b}</span></li>)}</ol>}
+    </>
+  )}
+  {id === 'voyageiq' && (
+    <svg viewBox={map.viewBox} role={full ? 'img' : undefined} aria-label={full ? 'World map drawn from the repositories’ node and port data, with a schematic Shanghai to Rotterdam route.' : undefined} aria-hidden={full ? undefined : 'true'}>
+      <use href="#vq-nodes" class="m-nodes" /><use href="#vq-ports" class="m-ports" />
+      <path class="m-ghost" d={map.route} /><path class="m-route" d={map.route} data-draw />
+      {map.routeEnds.map((e) => <circle class="m-end" cx={e.x} cy={e.y} r="9" />)}
+    </svg>
+  )}
+  {id === 'retrieva' && (
+    <ol class="fun" aria-label={full ? 'A question narrows to a checked answer' : undefined} aria-hidden={full ? undefined : 'true'}>
+      {funnel.map(([a, b], k) => <li style={`--w:${[100, 74, 48, 30][k]}%`} data-bar><b>{a}</b>{full && <span>{b}</span>}</li>)}
+    </ol>
+  )}
+  {id === 'astra-chronus' && (
+    <svg viewBox="0 0 400 260" role={full ? 'img' : undefined} aria-label={full ? 'Schematic: a tracked path, a predicted path, and an interception point.' : undefined} aria-hidden={full ? undefined : 'true'}>
+      <rect width="400" height="260" fill="#121212" />
+      <path d="M20 200 C 90 60, 190 60, 250 120" fill="none" stroke="#fff" stroke-width="2" data-draw />
+      <path d="M250 120 C 290 160, 330 175, 380 170" fill="none" stroke="#ed3f03" stroke-width="2" stroke-dasharray="6 6" />
+      <circle cx="250" cy="120" r="5" fill="#fff" /><circle cx="338" cy="172" r="9" fill="none" stroke="#ed3f03" stroke-width="2" /><circle cx="338" cy="172" r="2.5" fill="#ed3f03" />
+      <path d="M60 240 L 338 172" stroke="#8a8a8a" stroke-width="1.5" stroke-dasharray="2 5" />
+      {full && <text x="18" y="24" fill="#bbb" font-size="11" font-family="monospace">track · predict · aim · intercept</text>}
+    </svg>
+  )}
+  {id === 'nexability' && (
+    <div class="nx">
+      <p class="top5" aria-label="Top 5 teams at college level"><span>Top</span><b>5</b></p>
+      {full && (
+        <>
+          <div class="lane" data-pop><span>Professional fit</span><i>résumé → 768-d vectors → ranked jobs</i></div>
+          <div class="lane" data-pop><span>Workplace accessibility</span><i>{statuses.join(' · ')}</i><em>shown beside each job, never added to the rank</em></div>
+        </>
+      )}
+    </div>
+  )}
+  {id === 'interview-room' && (
+    <>
+      <Picture class="sg" src={signs} alt={full ? 'Four frames of the 3D avatar mid-sign, from the live Accessible Interview Room' : ''} formats={['avif', 'webp']} widths={full ? [560, 960] : [420, 640]} sizes={full ? '(max-width: 1000px) 90vw, 40rem' : '18rem'} />
+      {full && <Picture class="gl" src={gloss} alt="The live app’s interpreter panel: the English caption, the gloss YOU INTRODUCE YOURSELF and the fingerspelling indicator." formats={['avif', 'webp']} widths={[560, 960]} sizes="(max-width: 1000px) 90vw, 40rem" />}
+    </>
+  )}
+</div>
+
+<style is:global>
+  .fv { position: relative; width: 100%; height: 100%; display: grid; align-content: center; gap: 0.7rem; overflow: hidden; }
+  .fv svg { width: 100%; height: 100%; }
+  .fv picture, .fv img { display: block; width: 100%; }
+  .fv .shot, .fv .sg, .fv .gl { border-radius: 4px; overflow: hidden; }
+  .fv.mini .shot, .fv.mini .shot picture, .fv.mini .shot img { height: 100%; }
+  .fv.mini img { height: 100%; object-fit: cover; object-position: top; }
+  .fv.mini .sg img { object-position: center; }
+  .fv-yapp.full .shot { box-shadow: 0 0 0 1px #0002; }
+  .fv .frames { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.4rem; }
+  .fv .frames li { background: #121212; color: #fff; border-radius: 4px; padding: 0.5rem 0.6rem; display: grid; gap: 0.15rem; }
+  .fv .frames b { font: 600 0.62rem var(--mono); letter-spacing: 0.02em; }
+  .fv .frames span { font-size: 0.68rem; color: #c8c8c8; line-height: 1.25; }
+
+  .fv-voyageiq { background: #ececec; }
+  .fv-voyageiq .m-nodes { fill: none; stroke: #121212; stroke-opacity: 0.38; stroke-width: 3.4; stroke-linecap: round; }
+  .fv-voyageiq .m-ports { fill: none; stroke: #121212; stroke-opacity: 0.8; stroke-width: 5; stroke-linecap: round; }
+  .fv-voyageiq .m-ghost { fill: none; stroke: var(--accent); stroke-opacity: 0.25; stroke-width: 9; stroke-linejoin: round; }
+  .fv-voyageiq .m-route { fill: none; stroke: var(--accent); stroke-width: 5; stroke-linejoin: round; stroke-linecap: round; }
+  .fv-voyageiq .m-end { fill: #fff; stroke: #121212; stroke-width: 3; }
+
+  .fv .fun { display: grid; gap: 0.45rem; align-content: center; padding: 0.8rem; background: #f0f0f0; height: 100%; }
+  .fv .fun li { width: var(--w); background: #121212; color: #fff; border-radius: 4px; padding: 0.5rem 0.7rem; display: flex; justify-content: space-between; gap: 0.8rem; align-items: baseline; min-width: 9.5rem; flex-wrap: wrap; }
+  .fv .fun li:nth-child(3) { background: var(--accent-ui); }
+  .fv .fun b { font-size: 0.85rem; letter-spacing: -0.02em; }
+  .fv .fun span { font: 500 0.64rem var(--mono); color: #cfcfcf; }
+  .fv.mini .fun { padding: 0.5rem; gap: 0.3rem; }
+  .fv.mini .fun li { padding: 0.28rem 0.5rem; min-width: 3rem; flex-wrap: nowrap; }
+  .fv.mini .fun b { font-size: 0.66rem; }
+
+  .fv-astra-chronus svg { display: block; }
+
+  .fv .nx { display: grid; gap: 0.6rem; align-content: center; padding: 0.9rem; background: #1c1c1c; color: #fff; height: 100%; }
+  .fv .top5 { display: flex; align-items: baseline; gap: 0.5rem; }
+  .fv .top5 span { font-size: 1.1rem; font-weight: 700; letter-spacing: -0.03em; }
+  .fv .top5 b { font-size: clamp(3rem, 6vw, 5.4rem); line-height: 0.85; font-weight: 800; letter-spacing: -0.06em; color: var(--accent); }
+  .fv.mini .top5 b { font-size: 2.8rem; }
+  .fv .nx .lane { background: #2a2a2a; border-radius: 4px; padding: 0.6rem 0.75rem; display: grid; gap: 0.2rem; }
+  .fv .nx .lane span { font-weight: 700; font-size: 0.82rem; }
+  .fv .nx .lane i { font: 500 0.62rem var(--mono); color: #cfcfcf; font-style: normal; line-height: 1.5; }
+  .fv .nx .lane em { font-size: 0.68rem; color: #ffb59e; font-style: normal; }
+
+  .fv-interview-room.full { background: #121212; padding: 0.7rem; }
+</style>
