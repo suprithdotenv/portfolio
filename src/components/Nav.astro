@@ -1,0 +1,100 @@
+---
+import { person } from '../data/site';
+const links = [
+  { href: '#about', label: 'About' },
+  { href: '#files', label: 'Folders' },
+  { href: '#skills', label: 'Skills' },
+  { href: '#contact', label: 'Contact' },
+];
+---
+<header class="nav" data-nav>
+  <a class="logo" href="#home" aria-label={`${person.name}, home`}>Suprith<sup>®</sup></a>
+  <nav class="links" aria-label="Primary">
+    {[{ href: '#home', label: 'Home' }, ...links].map((l) => (
+      <a href={l.href} data-link aria-label={l.label}><span class="roll" aria-hidden="true">{[...l.label].map((c, i) => <span class="rc" style={`--i:${i}`} data-t={c}>{c}</span>)}</span></a>
+    ))}
+  </nav>
+  <button class="menu-btn" data-menu-open aria-haspopup="dialog" aria-controls="menu">
+    <span class="sr-only">Open menu</span><i aria-hidden="true"></i><i aria-hidden="true"></i>
+  </button>
+</header>
+
+<dialog id="menu" class="menu" aria-label="Menu" data-menu>
+  <div class="menu-top">
+    <span class="logo">Suprith<sup>®</sup></span>
+    <button class="menu-close" data-menu-close aria-label="Close menu"><span aria-hidden="true">✕</span></button>
+  </div>
+  <div class="menu-body">
+    <ul class="menu-links">
+      {[{ href: '#home', label: 'Home' }, ...links, { href: '#involvement', label: 'Involvement' }].map((l) => (
+        <li><a href={l.href} data-menu-link><span class="t">{l.label}</span><span class="plus" aria-hidden="true">+</span></a></li>
+      ))}
+    </ul>
+    <dl class="menu-info">
+      <div><dt>Email</dt><dd><a href={`mailto:${person.email}`}>{person.email}</a></dd></div>
+      <div><dt>GitHub</dt><dd><a href={person.github} rel="noopener">github.com/{person.githubHandle}</a></dd></div>
+      <div><dt>Studying</dt><dd>{person.collegeShort}, {person.city}</dd></div>
+      <div><dt>Local time</dt><dd><span data-clock>--:--</span> IST</dd></div>
+    </dl>
+  </div>
+</dialog>
+
+<style>
+  .nav {
+    position: fixed; inset: 0 0 auto 0; z-index: 90; height: 4.1rem; display: grid; align-items: center;
+    grid-template-columns: 1fr auto 1fr; padding-inline: var(--gutter); color: #fff;
+    background: transparent; transition: background 0.5s var(--ease), transform 0.6s var(--ease);
+  }
+  .nav.solid { background: var(--accent-ui); }
+  .nav.hide { transform: translateY(-101%); }
+  .logo { font-weight: 800; font-size: 1.15rem; letter-spacing: -0.04em; justify-self: start; }
+  .logo sup { font-size: 0.55em; margin-left: 1px; vertical-align: super; }
+  .links { display: flex; gap: clamp(1.4rem, 4vw, 4.5rem); font-size: 0.875rem; font-weight: 600; }
+  .links a { position: relative; padding: 0.4rem 0; }
+  .links a::after {
+    content: ''; position: absolute; left: 0; right: 0; bottom: 0.1rem; height: 2px; background: currentColor;
+    transform: scaleX(0); transform-origin: right; transition: transform 0.45s var(--ease);
+  }
+  .links a:hover::after, .links a.active::after { transform: scaleX(1); transform-origin: left; }
+  /* per-letter roll: each letter slides up and its twin slides in from below, staggered */
+  .roll { display: inline-flex; overflow: hidden; vertical-align: top; }
+  .rc { display: inline-block; position: relative; transition: transform 0.5s var(--ease); transition-delay: calc(var(--i) * 22ms); white-space: pre; }
+  .rc::after { content: attr(data-t); position: absolute; left: 0; top: 100%; }
+  .links a:hover .rc, .links a:focus-visible .rc { transform: translateY(-100%); }
+  @media (prefers-reduced-motion: reduce) { .rc { transition: none; } .links a:hover .rc { transform: none; } }
+  .menu-btn { justify-self: end; width: 2.8rem; height: 2.8rem; display: grid; place-content: center; gap: 6px; will-change: transform; }
+  .menu-btn i { display: block; width: 1.7rem; height: 2px; background: #fff; transition: transform 0.4s var(--ease); }
+  .menu-btn:hover i:first-of-type { transform: translateX(-4px); }
+  .menu-btn:hover i:last-of-type { transform: translateX(4px); }
+
+  .menu {
+    position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; border: 0;
+    padding: 0; background: var(--ink); color: #fff; overflow: hidden;
+  }
+  .menu::backdrop { background: transparent; }
+  .menu-top { display: flex; justify-content: space-between; align-items: center; height: 4.1rem; padding-inline: var(--gutter); }
+  .menu-close { width: 2.8rem; height: 2.8rem; font-size: 1.2rem; transition: transform 0.5s var(--ease); }
+  .menu-close:hover { transform: rotate(90deg); }
+  .menu-body {
+    display: grid; grid-template-columns: 1.4fr 1fr; gap: 4vw; align-items: center;
+    height: calc(100% - 4.1rem); padding: 0 var(--gutter) 3rem;
+  }
+  .menu-links a {
+    display: flex; align-items: center; justify-content: space-between; max-width: 38rem; overflow: hidden;
+    font-size: clamp(2.8rem, 9vw, 8rem); font-weight: 760; letter-spacing: -0.05em; text-transform: uppercase; line-height: 0.98;
+    transition: color 0.3s, padding-left 0.5s var(--ease);
+  }
+  .menu-links .plus { font-size: 0.35em; font-weight: 400; opacity: 0.5; transition: transform 0.5s var(--ease), opacity 0.3s; }
+  .menu-links a:hover, .menu-links a:focus-visible { color: var(--accent); padding-left: 1.2rem; }
+  .menu-links a:hover .plus { opacity: 1; transform: rotate(90deg); }
+  .menu-info { display: grid; gap: 1.8rem; font-size: 0.95rem; }
+  .menu-info dt { color: #8a8a8a; font-size: 0.75rem; margin-bottom: 0.2rem; }
+  .menu-info a:hover { color: var(--accent); }
+
+  @media (max-width: 860px) {
+    .links { display: none; }
+    .nav { grid-template-columns: 1fr auto; }
+    .menu-body { grid-template-columns: 1fr; align-content: center; gap: 2.5rem; }
+    .menu-links a { max-width: none; }
+  }
+</style>

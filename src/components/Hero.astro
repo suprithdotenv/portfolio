@@ -1,0 +1,139 @@
+---
+import { Picture, getImage } from 'astro:assets';
+import cutout from '../assets/photos/portrait-cutout.png';
+import face from '../assets/photos/portrait.jpg';
+import map from '../data/voyage-map.json';
+import { person } from '../data/site';
+
+// texture for the WebGL particle portrait: same picture as the <img>, 1100 px wide, WebP with alpha
+const tex = await getImage({ src: cutout, format: 'webp', width: 1100, quality: 88 });
+---
+<section class="hero on-dark" id="home" data-hero>
+  <div class="lines" aria-hidden="true">
+    <i style="left:25%"></i><i style="left:50%"></i><i style="left:75%"></i>
+    <b style="top:33.3%"></b><b style="top:66.6%"></b>
+    <span style="left:25%;top:33.3%">+</span><span style="left:50%;top:33.3%">+</span><span style="left:75%;top:33.3%">+</span>
+    <span style="left:25%;top:66.6%">+</span><span style="left:50%;top:66.6%">+</span><span style="left:75%;top:66.6%">+</span>
+  </div>
+
+  <p class="meta" data-hero-in>
+    Engineering student,<br />{person.collegeShort}, {person.city}.<br />I build systems that have to work.
+  </p>
+
+  <p class="ghost" aria-hidden="true" data-ghost>Engineer</p>
+
+  <figure class="figure" data-figure aria-label="Portrait of Suprith Shetty">
+    <Picture
+      src={cutout} alt="Suprith Shetty, looking to his left, wearing a dark brown zip-neck sweater"
+      formats={['avif', 'webp']} widths={[640, 960, 1148]} sizes="(max-width: 760px) 120vw, 66vw"
+      loading="eager" fetchpriority="high" decoding="async"
+    />
+    <canvas data-portrait data-src={tex.src} aria-hidden="true"></canvas>
+  </figure>
+
+  <p class="year" data-hero-in>©2026</p>
+
+  <h1 class="name" data-name>
+    <span class="ln"><span class="in">{person.first}</span></span>
+    <span class="ln"><span class="in">{person.last}</span></span>
+    <span class="sr-only">, Engineer</span>
+  </h1>
+
+  <a class="polaroid" href="#files" data-hero-in data-float aria-label="Open the project folders, starting with VoyageIQ">
+    <svg viewBox="700 95 560 330" role="img" aria-label="Map of the Shanghai to Rotterdam route drawn from VoyageIQ data">
+      <rect x="700" y="95" width="560" height="330" fill="#e9573a" />
+      <use href="#vq-nodes" fill="none" stroke="#fff" stroke-opacity="0.7" stroke-width="3.4" stroke-linecap="round" />
+      <path d={map.route} fill="none" stroke="#121212" stroke-width="4" stroke-linejoin="round" />
+      {map.routeEnds.map((e) => <circle cx={e.x} cy={e.y} r="9" fill="#fff" stroke="#121212" stroke-width="3" />)}
+    </svg>
+    <span class="cap"><span class="chip">VoyageIQ</span><span class="cat">/Maritime</span></span>
+  </a>
+
+  <aside class="talk" data-hero-in>
+    <Picture src={face} alt="" formats={['avif', 'webp']} widths={[96, 192]} sizes="48px" class="mini" />
+    <span class="who"><small>Let’s talk</small><b>{person.name}</b><small>Engineering student</small></span>
+    <a class="go" href="#contact" aria-label="Contact Suprith"><span aria-hidden="true">↗</span></a>
+  </aside>
+
+  <p class="hint" data-hero-in aria-hidden="true">
+    <span class="fine">Move over the portrait</span><span class="coarse">Touch and hold the portrait</span>
+  </p>
+  <a class="cue" href="#about" data-hero-in aria-label="Scroll to the next section"><span aria-hidden="true">↓</span></a>
+</section>
+
+<style>
+  .hero {
+    --px: 0; position: relative; min-height: max(100svh, 40rem); overflow: hidden; isolation: isolate; color: #fff;
+    background: var(--hero-hi) radial-gradient(120% 95% at 80% 38%, #d44a2c 0%, var(--hero-hi) 34%, #ad3a25 62%, var(--hero-lo) 100%);
+  }
+  .lines i, .lines b { position: absolute; background: rgb(255 255 255 / 0.1); }
+  .lines i { top: 0; bottom: 0; width: 1px; }
+  .lines b { left: 0; right: 0; height: 1px; }
+  .lines span { position: absolute; transform: translate(-50%, -52%); font: 400 0.8rem/1 var(--mono); color: rgb(255 255 255 / 0.5); }
+  .lines { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+
+  .meta { position: absolute; z-index: 4; left: var(--gutter); top: 8.4rem; font-size: 0.7rem; font-weight: 650; text-transform: uppercase; letter-spacing: 0.02em; line-height: 1.5; max-width: 17rem; }
+  .ghost {
+    position: absolute; z-index: 1; left: 50%; top: 9.5svh; transform: translateX(-50%); white-space: nowrap;
+    font-size: clamp(5rem, 19.4vw, 24rem); font-weight: 800; text-transform: uppercase; letter-spacing: -0.06em; line-height: 0.8;
+    color: rgb(255 255 255 / 0.15); user-select: none; will-change: transform;
+  }
+  .figure {
+    position: absolute; z-index: 2; right: -1.5vw; bottom: 0; height: min(95svh, 70vw); aspect-ratio: 1007 / 814;
+    touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+  }
+  .figure :global(picture), .figure :global(img) { width: 100%; height: 100%; object-fit: contain; object-position: bottom; }
+  .figure canvas { position: absolute; inset: 0; width: 100%; height: 100%; visibility: hidden; touch-action: pan-y; }
+  .figure.gl-ready canvas { visibility: visible; }
+  .figure.gl-ready :global(picture) { visibility: hidden; }
+
+  .name {
+    position: absolute; z-index: 3; left: var(--gutter); bottom: 9.5svh; font-size: clamp(3.6rem, 11.4vw, 14rem);
+    font-weight: 800; text-transform: uppercase; letter-spacing: -0.062em; line-height: 0.86; pointer-events: none;
+  }
+  .ln { display: block; overflow: clip; padding-bottom: 0.04em; }
+  .in { display: inline-block; will-change: transform; }
+  .year { position: absolute; z-index: 4; left: var(--gutter); bottom: calc(9.5svh + clamp(7.4rem, 22.8vw, 28rem) + 0.6rem); font-size: 0.75rem; font-weight: 700; }
+
+  .polaroid {
+    position: absolute; z-index: 5; right: 5.2vw; top: 22svh; width: clamp(9rem, 13.4vw, 14rem); padding: 6px 6px 0; background: #fff; color: var(--ink);
+    border-radius: 3px; box-shadow: 0 18px 40px -18px rgb(0 0 0 / 0.5); will-change: transform; transform: rotate(2deg);
+  }
+  .polaroid svg { width: 100%; aspect-ratio: 560 / 330; border-radius: 2px; }
+  .cap { display: flex; align-items: center; justify-content: space-between; padding: 0.5rem 0.2rem; font-size: 0.65rem; font-weight: 600; }
+  .cap .chip { padding: 0.18rem 0.45rem; font-size: 0.6rem; }
+  .cap .cat { color: var(--tone); }
+  .talk {
+    position: absolute; z-index: 5; right: 4.2vw; bottom: 8svh; display: flex; align-items: center; gap: 0.9rem; padding: 0.5rem 0.5rem 0.5rem 0.5rem;
+    background: rgb(18 18 18 / 0.92); border-radius: 4px; min-width: 15rem; backdrop-filter: blur(6px);
+  }
+  .talk .mini { width: 3.2rem; height: 3.2rem; border-radius: 3px; overflow: hidden; flex: none; }
+  .talk :global(.mini img) { width: 100%; height: 100%; object-fit: cover; object-position: 52% 28%; }
+  .who { display: grid; line-height: 1.25; flex: 1; }
+  .who small { font-size: 0.62rem; color: #a9a9a9; }
+  .who b { font-size: 0.82rem; }
+  .go { display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: 3px; background: #ffe8e0; color: var(--accent-ui); font-weight: 800; transition: background 0.3s, color 0.3s; }
+  .go:hover { background: var(--accent-ui); color: #fff; }
+  .hint { position: absolute; z-index: 5; left: 50%; bottom: 2.1rem; transform: translateX(-50%); font-size: 0.7rem; font-weight: 600; background: rgb(0 0 0 / 0.28); padding: 0.4rem 0.8rem; border-radius: 99px; white-space: nowrap; }
+  .hint .coarse { display: none; }
+  @media (hover: none) { .hint .fine { display: none; } .hint .coarse { display: inline; } }
+  .cue { position: absolute; z-index: 5; left: var(--gutter); bottom: 2rem; width: 2.4rem; height: 2.4rem; border: 1px solid rgb(255 255 255 / 0.55); border-radius: 50%; display: grid; place-items: center; transition: background 0.3s, color 0.3s; }
+  .cue:hover { background: #fff; color: var(--hero-lo); }
+
+  /* no-JS / reduced motion: everything simply visible. With JS the hero shows its start-state until the intro runs. */
+
+  @media (max-width: 1100px) {
+    .polaroid { right: 3vw; top: 18svh; width: 9rem; }
+    .talk { right: 2.5vw; min-width: 0; }
+  }
+  @media (max-width: 760px) {
+    .hero { min-height: max(100svh, 38rem); }
+    .meta { top: 5.6rem; max-width: 12rem; font-size: 0.62rem; }
+    .ghost { top: 17svh; font-size: 24.5vw; }
+    .figure { right: -22vw; height: auto; width: 142vw; max-height: 80svh; }
+    .figure :global(img) { object-position: bottom center; }
+    .name { font-size: 20vw; bottom: 6.5svh; }
+    .year, .polaroid, .talk, .cue { display: none; }
+    .hint { bottom: 1.3rem; }
+  }
+</style>
