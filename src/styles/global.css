@@ -1,0 +1,139 @@
+@import '@fontsource-variable/inter-tight';
+@import '@fontsource-variable/jetbrains-mono';
+
+/* ------------------------------------------------------------------ tokens
+   Every colour was sampled from the reference video (see docs/REDESIGN.md). */
+:root {
+  --ground: #f6f6f6;
+  --surface: #ffffff;
+  --ink: #121212;
+  --ink-2: #242424;
+  --tone: #686868;
+  --rule: #e4e4e4;
+  --accent: #ed3f03;          /* graphics, large type */
+  --accent-ui: #d93800;       /* behind small white text (4.6:1) */
+  --accent-text: #c23300;     /* small accent text on light grounds (≥4.5:1) */
+  --hero-hi: #cc4428;
+  --hero-lo: #9c3024;
+  --ghost: #b44834;
+  --gutter: clamp(1rem, 3.2vw, 3rem);
+  --radius: 6px;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --sans: 'Inter Tight Variable', 'Inter Tight', system-ui, sans-serif;
+  --mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: auto; }
+html.lenis, html.lenis body { height: auto; }
+.lenis:not(.lenis-autoToggle).lenis-stopped { overflow: clip; }
+body {
+  margin: 0; background: var(--ground); color: var(--ink);
+  font-family: var(--sans); font-size: 1rem; line-height: 1.5; font-weight: 450;
+  -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+  overflow-x: clip;
+}
+img, svg, canvas, picture { display: block; max-width: 100%; }
+img { height: auto; }
+[hidden] { display: none !important; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+h1, h2, h3, h4, p, ul, ol, dl, dd, figure { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+::selection { background: var(--accent); color: #fff; }
+
+:focus-visible { outline: 2px solid var(--accent-ui); outline-offset: 3px; border-radius: 2px; }
+.on-dark :focus-visible, .hero :focus-visible, .dark :focus-visible { outline-color: #fff; }
+
+.skip-link {
+  position: fixed; left: 1rem; top: -4rem; z-index: 200; background: var(--ink); color: #fff;
+  padding: 0.7rem 1rem; border-radius: var(--radius); transition: top 0.2s;
+}
+.skip-link:focus { top: 1rem; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* ------------------------------------------------------------------- type */
+.display, .h1, .h2, .h3 {
+  font-weight: 760; text-transform: uppercase; letter-spacing: -0.045em; line-height: 0.93;
+  font-stretch: 100%;
+}
+.h1 { font-size: clamp(3rem, 10.5vw, 11rem); }
+.h2 { font-size: clamp(2.3rem, 6.4vw, 6.4rem); }
+.h3 { font-size: clamp(1.5rem, 2.6vw, 2.6rem); line-height: 1; }
+/* the reference's signature: line one in ink, line two in grey */
+.tone { color: var(--tone); }
+.on-dark .tone, .dark .tone { color: #8a8a8a; }
+.lead { font-size: clamp(1.05rem, 1.35vw, 1.3rem); line-height: 1.45; max-width: 34ch; letter-spacing: -0.012em; }
+.small { font-size: 0.875rem; line-height: 1.5; }
+.muted { color: var(--tone); }
+.mono { font-family: var(--mono); font-size: 0.6875rem; letter-spacing: 0.02em; font-weight: 500; }
+
+/* technical annotation: small, quiet, never the subject */
+.note { font-family: var(--mono); font-size: 0.6875rem; color: var(--tone); letter-spacing: 0.01em; }
+
+/* reference chip: ● LABEL on a white pill */
+.chip {
+  width: fit-content; justify-self: start;
+  display: inline-flex; align-items: center; gap: 0.5rem; background: var(--surface);
+  border: 1px solid var(--rule); border-radius: 4px; padding: 0.3rem 0.6rem;
+  font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.02em; text-transform: uppercase;
+}
+.chip::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+.dark .chip, .on-dark .chip { background: var(--ink-2); border-color: #333; color: #fff; }
+
+.wrap { padding-inline: var(--gutter); max-width: 1680px; margin-inline: auto; }
+section { position: relative; }
+
+/* ----------------------------------------------------------------- buttons */
+.btn {
+  display: inline-flex; align-items: center; gap: 0.9rem; padding: 0.35rem 0.35rem 0.35rem 1.15rem;
+  background: var(--ink); color: #fff; border-radius: 4px; font-weight: 650; font-size: 0.9rem;
+  letter-spacing: -0.005em; will-change: transform; transition: background 0.35s var(--ease);
+}
+.btn .ic {
+  display: grid; place-items: center; width: 2.2rem; height: 2.2rem; border-radius: 3px;
+  background: var(--accent-ui); transition: transform 0.45s var(--ease);
+}
+.btn:hover { background: var(--accent-ui); }
+.btn:hover .ic { background: #fff; color: var(--accent-ui); transform: rotate(45deg); }
+.btn.light { background: #fff; color: var(--ink); }
+.btn.light:hover { background: var(--ink); color: #fff; }
+.btn.light .ic { background: var(--accent-ui); color: #fff; }
+
+.link-u {
+  position: relative; font-weight: 650; padding-bottom: 2px;
+  background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat;
+  transition: background-size 0.4s var(--ease);
+}
+.link-u:hover { background-size: 0 1px; background-position: 100% 100%; }
+
+/* ---------------------------------------------------- reference card frame */
+.card { background: var(--surface); border-radius: var(--radius); }
+.tag-list { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.tag { font-size: 0.72rem; font-weight: 600; background: #efefef; border-radius: 3px; padding: 0.25rem 0.5rem; color: var(--ink-2); }
+
+/* ---------------------------------------------------- placeholder (honest) */
+.pending {
+  display: grid; place-items: center; text-align: center; gap: 0.4rem; padding: 1.5rem;
+  border: 1.5px dashed #b9b9b9; border-radius: var(--radius); color: var(--tone); background:
+    repeating-linear-gradient(45deg, transparent 0 10px, rgb(0 0 0 / 0.025) 10px 11px);
+}
+.pending b { display: block; font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent-text); }
+.dark .pending { border-color: #4a4a4a; color: #a5a5a5; background: repeating-linear-gradient(45deg, transparent 0 10px, rgb(255 255 255 / 0.03) 10px 11px); }
+.dark .pending b { color: #ff7a4d; }
+
+/* ------------------------------------------------------------------ motion
+   Hidden start-states apply only while the motion bundle is about to run. */
+html.motion-pending .hero [data-hero-in],
+html.motion-pending [data-reveal] { opacity: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
+}
+
+@media (prefers-reduced-motion: reduce) { [data-pre], .hero .hint { display: none !important; } }
+
+
+/* ---- late additions: states controlled from the motion bundle */
+html.motion-pending .hero .ghost, html.motion-pending .hero .name, html.motion-pending .hero .figure { opacity: 0; }
+html.dd-open { overflow: hidden; }

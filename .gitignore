@@ -1,0 +1,16 @@
+node_modules/
+dist/
+.astro/
+.env
+.DS_Store
+__pycache__/
+*.pyc
+.env.*
+.vercel/
+# working notes and sketches, kept locally
+docs/plan/
+docs/prototypes/
+docs/plan-v3.html
+docs/frontend-research.md
+docs/DIRECTION.md
+docs/REDESIGN.md
