@@ -1,0 +1,39 @@
+---
+import Base from '../layouts/Base.astro';
+import map from '../data/voyage-map.json';
+import Preloader from '../components/Preloader.astro';
+import Nav from '../components/Nav.astro';
+import Hero from '../components/Hero.astro';
+import Ticker from '../components/Ticker.astro';
+import Folders from '../components/Folders.astro';
+import Skills from '../components/Skills.astro';
+import About from '../components/About.astro';
+import Involvement from '../components/Involvement.astro';
+import Contact from '../components/Contact.astro';
+import DeepDive from '../components/DeepDive.astro';
+---
+<Base>
+  <!-- shared map geometry, defined once and referenced with <use> -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <defs>
+      <path id="vq-nodes" d={map.nodes} />
+      <path id="vq-ports" d={map.ports} />
+    </defs>
+  </svg>
+  <Preloader />
+  <Nav />
+  <main id="main">
+    <Hero />
+    <About />
+    <Ticker />
+    <Folders />
+    <Skills />
+    <Involvement />
+    <Contact />
+  </main>
+  <DeepDive />
+</Base>
+
+<script>
+  import '../scripts/motion.ts';
+</script>
