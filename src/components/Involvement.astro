@@ -1,0 +1,49 @@
+---
+import Pending from './Pending.astro';
+import { involvement, pending } from '../data/site';
+---
+<section class="inv dark on-dark" id="involvement">
+  <div class="wrap">
+    <div class="head">
+      <p class="chip" data-reveal>Beyond the repos</p>
+      <h2 class="h2" data-words>Engineering<br /><span class="tone">with other people.</span></h2>
+    </div>
+    <ul class="grid">
+      {involvement.map((x) => (
+        <li class="panel" data-reveal>
+          <span class="ico" aria-hidden="true">✱</span>
+          <div class="body">
+            <h3>{x.title}</h3>
+            <p class="who">{x.org}</p>
+            <p class="txt">{x.body}</p>
+            <dl><div><dt>{x.meta[0]}</dt><dd>{x.meta[1]}</dd></div></dl>
+            <a class="link-u" href={x.href} rel={x.href.startsWith('#') ? undefined : 'noopener'}>{x.href.startsWith('#') ? 'Read the project' : 'Visit'} ↗</a>
+          </div>
+        </li>
+      ))}
+    </ul>
+    <div class="sap">
+      <p class="note lab">SAP: photographs to come</p>
+      <div class="pair"><Pending label={pending.sap1} ratio="4 / 3" /><Pending label={pending.sap2} ratio="4 / 3" /></div>
+    </div>
+  </div>
+</section>
+<style>
+  .inv { background: var(--ink); color: #fff; padding-block: clamp(2rem, 4vw, 4rem) clamp(5rem, 10vw, 10rem); border-top: 1px solid #262626; }
+  .head { display: grid; gap: 1.3rem; padding-block: clamp(3rem, 7vw, 7rem) clamp(2rem, 5vw, 5rem); }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.8rem; }
+  .panel { display: grid; grid-template-columns: auto 1fr; gap: 1.1rem; background: var(--ink-2); border-radius: var(--radius); padding: 1.2rem; align-content: start; transition: transform 0.5s var(--ease), background 0.3s; }
+  .panel:hover { transform: translateY(-4px); background: #2b2b2b; }
+  .ico { display: grid; place-items: center; width: 3.4rem; height: 3.4rem; border-radius: 4px; background: #343434; color: var(--accent); font-size: 1.4rem; transition: transform 0.7s var(--ease), background 0.3s, color 0.3s; }
+  .panel:hover .ico { transform: rotate(180deg); background: var(--accent-ui); color: #fff; }
+  h3 { font-size: 1.05rem; font-weight: 700; letter-spacing: -0.025em; line-height: 1.2; text-transform: uppercase; }
+  .who { color: #bdbdbd; font-size: 0.8rem; margin: 0.3rem 0 0.8rem; font-weight: 600; }
+  .txt { color: #d0d0d0; font-size: 0.9rem; line-height: 1.5; max-width: 40ch; }
+  dl { margin: 1rem 0; } dl div { display: flex; justify-content: space-between; gap: 1rem; border-top: 1px solid #3a3a3a; padding: 0.55rem 0; font-size: 0.78rem; }
+  dt { color: #9a9a9a; } dd { font-weight: 650; }
+  .link-u { font-size: 0.82rem; }
+  .sap { margin-top: clamp(2.5rem, 5vw, 5rem); display: grid; gap: 0.8rem; }
+  .lab { color: #9a9a9a; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; max-width: 52rem; }
+  @media (max-width: 960px) { .grid { grid-template-columns: 1fr; } .pair { grid-template-columns: 1fr; } }
+</style>
