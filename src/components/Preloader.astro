@@ -1,0 +1,48 @@
+---
+// Opening sequence. Scene 1: SUPRITH drops in, breaks apart and re-forms as SUPRITH SHETTY, 
+// Scene 2: the cover lifts onto the real hero; particles from every edge build the portrait in place (src/scripts/intro.ts).
+const row1 = [...'SUPRITH'], row2 = [...'SHETTY'];
+---
+<div class="pre" data-pre>
+  <div class="bgfill" data-pre-bg></div>
+  <canvas class="gl" data-pre-gl aria-hidden="true"></canvas>
+  <div class="grid" aria-hidden="true" data-pre-grid><i style="left:25%"></i><i style="left:50%"></i><i style="left:75%"></i><b style="top:33.3%"></b><b style="top:66.6%"></b></div>
+  <div class="ring" data-pre-ring aria-hidden="true"></div>
+  <div class="stroke" data-pre-stroke aria-hidden="true">{[...Array(7)].map(() => <i data-pre-slab></i>)}</div>
+  <div class="sweep" data-pre-sweep aria-hidden="true"></div>
+  {[...Array(36)].map(() => <i class="spark" data-pre-spark aria-hidden="true"></i>)}
+  <div class="stage" data-pre-stage aria-hidden="true">
+    <p class="nm">
+      <span class="row" data-pre-r1>{row1.map((c) => <span class="ch" data-pre-c>{c}</span>)}</span>
+      <span class="row" data-pre-r2>{row2.map((c) => <span class="ch" data-pre-c2>{c}</span>)}</span>
+    </p>
+  </div>
+  <button type="button" class="skip" data-pre-skip>Skip intro</button>
+</div>
+<style>
+  .pre { position: fixed; inset: 0; z-index: 300; color: #fff; overflow: hidden; }
+  .bgfill { position: absolute; inset: 0; background: var(--ink); }
+  html:not(.js) .pre, html.intro-seen .pre { display: none; }
+  .gl { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .grid i, .grid b { position: absolute; background: rgb(255 255 255 / 0.06); }
+  .grid i { top: 0; bottom: 0; width: 1px; }
+  .grid b { left: 0; right: 0; height: 1px; }
+  .stage { position: absolute; inset: 0; display: grid; place-items: center; perspective: 1000px; }
+  .nm { display: grid; justify-items: center; gap: 0.02em; font-size: min(15.5vw, 20svh, 19rem); font-weight: 800; letter-spacing: -0.065em; line-height: 0.84; text-transform: uppercase; }
+  .row { display: flex; }
+  .ch { display: inline-block; will-change: transform, filter; transform-origin: 50% 60%; }
+  /* hidden until the timeline owns them, so the finished name never flashes before the drop */
+  html.js:not(.intro-seen) .ch { opacity: 0; }
+  .stroke { position: absolute; left: 50%; width: 0; height: 0; }
+  .stroke i, .spark { position: absolute; left: 0; top: 0; display: block; background: #fff; }
+  .spark { left: 50%; opacity: 0; }
+  .sweep { position: absolute; left: 50%; width: min(58vw, 60rem); height: 3px; margin-left: calc(min(58vw, 60rem) / -2); background: #fff; transform-origin: 50% 50%; opacity: 0; }
+  .ring { position: absolute; left: 50%; top: 50%; width: 30vmin; height: 30vmin; margin: -15vmin 0 0 -15vmin; border-radius: 50%; border: 2px solid rgb(255 255 255 / 0.8); opacity: 0; pointer-events: none; }
+  .skip {
+    position: absolute; right: var(--gutter); bottom: var(--gutter); z-index: 2; color: #fff; font-size: 0.8rem; font-weight: 700;
+    padding: 0.55rem 0.95rem; border: 1.5px solid rgb(255 255 255 / 0.6); border-radius: 99px; cursor: pointer; background: transparent;
+    transition: background 0.3s, color 0.3s;
+  }
+  .skip:hover, .skip:focus-visible { background: #fff; color: var(--ink); outline: none; }
+  .skip:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+</style>
