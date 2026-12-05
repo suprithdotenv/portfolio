@@ -1,0 +1,665 @@
+/**
+ * Single source of truth for all site copy.
+ * Every factual claim was re-verified against source code, manifests and git history
+ * (see docs/DIRECTION.md and docs/REDESIGN.md). Do not add metrics, users or roles the repositories don't support.
+ *
+ * Each project has two layers:
+ *   simple: what a visitor outside computer science can read in ten seconds
+ *   deep:   the engineering, opened with "Explore the engineering"
+ */
+
+export const person = {
+  name: 'Suprith Shetty',
+  first: 'Suprith',
+  last: 'Shetty',
+  role: 'Engineer',
+  email: 'shettysuprith04@gmail.com',
+  github: 'https://github.com/suprithdotenv',
+  githubHandle: 'suprithdotenv',
+  college: 'BMS Institute of Technology and Management',
+  collegeShort: 'BMSIT&M',
+  city: 'Bengaluru',
+  coords: '13.1338° N, 77.5684° E', // BMSIT&M campus, Yelahanka
+};
+
+export const seo = {
+  title: 'Suprith Shetty, Engineer',
+  description:
+    'Suprith Shetty is a second-year engineering student at BMSIT&M, Bengaluru. He builds maritime routing engines, inclusive-hiring platforms, real-time systems and document intelligence, and contributes to the ASTRA team’s counter-UAS simulation work.',
+};
+
+export type Link = { label: string; href: string };
+export type FlowNode = { id: string; label: string; sub: string; detail: string };
+export type Pair = { k: string; v: string };
+
+export type Project = {
+  id: 'voyageiq' | 'nexability' | 'yapp' | 'astra-chronus' | 'retrieva' | 'interview-room';
+  no: string;
+  name: string;
+  caption: string; // reference-style chip: ● NAME  /category
+  headline: string; // two-tone: line one / line two
+  year: string;
+  badge?: string;
+  simple: { problem: string; does: string; why: string };
+  note?: string; // honest label shown under the visual
+  links: Link[];
+  deep: {
+    kicker: string;
+    motivation: string;
+    flowTitle: string;
+    flow: FlowNode[];
+    workflowTitle: string;
+    workflow: string[];
+    algorithms: Pair[];
+    decisions: Pair[];
+    challenges: Pair[];
+    build: Pair[];
+    stack: Pair[];
+    status: { built: string[]; partial: string[]; planned: string[] };
+    mine: string;
+    mineNote?: string;
+  };
+};
+
+export const projects: Project[] = [
+  /* --------------------------------------------------------------- YAPP */
+  {
+    id: 'yapp',
+    no: '01',
+    name: 'Yapp',
+    caption: 'Real-time messaging',
+    headline: 'Chat is simple.|Until it has to be instant.',
+    year: '2026',
+    badge: 'Where my backend journey began',
+    simple: {
+      problem: 'A chat app only feels instant if every message arrives in order, reaches only the right person, and nobody else can read it.',
+      does: 'A real-time messaging app. The code covers sign-up and sign-in, live one-to-one chat, typing indicators, read receipts, emoji reactions and file sharing.',
+      why: 'A tutorial-guided project through which I explored authentication, real-time communication and the foundations of building a full-stack application.',
+    },
+    note: 'Screenshot of the live app’s sign-in screen.',
+    links: [
+      { label: 'Open the live app', href: 'https://yapp-tan.vercel.app' },
+      { label: 'Yapp on GitHub', href: 'https://github.com/suprithdotenv/yapp' },
+    ],
+    deep: {
+      kicker: 'Spring Boot · WebSocket · STOMP',
+      motivation:
+        'A tutorial-guided learning project. I followed tutorials and then experimented with the implementation to understand the full path of a real-time message: authenticate the connection, route to exactly one recipient, track state, and keep the server honest about who may do what.',
+      flowTitle: 'Follow one message',
+      flow: [
+        { id: 'client', label: 'React client', sub: 'SockJS + STOMP', detail: 'Connects to /ws and sends its JWT in the STOMP CONNECT frame.' },
+        { id: 'auth', label: 'Auth interceptor', sub: 'JWT on CONNECT', detail: 'A channel interceptor decodes the Bearer token before the session exists. No valid token, no connection.' },
+        { id: 'broker', label: 'STOMP broker', sub: '/app in · /queue out', detail: 'Frames sent to /app/* reach controllers. Replies go to /user/queue/*, resolved per authenticated user, so each reaches only its recipient.' },
+        { id: 'ctrl', label: 'Chat controller', sub: '/chat · /typing · /read', detail: '@MessageMapping handlers for messages, typing indicators and read receipts.' },
+        { id: 'svc', label: 'Chat service', sub: 'store + status', detail: 'Saves the message with status SENT, and later marks messages READ when the recipient opens the conversation.' },
+        { id: 'db', label: 'Database', sub: 'JPA entities', detail: 'Users, conversations, members, messages and reactions.' },
+        { id: 'files', label: 'File sharing', sub: 'Cloudinary + rate limit', detail: 'Uploads go to Cloudinary. A sliding-window limiter allows 20 uploads per user per hour.' },
+      ],
+      workflowTitle: 'What happens when you press send',
+      workflow: [
+        'The client has already connected over SockJS and proved its identity with a JWT.',
+        'It publishes the message to /app/chat.',
+        'The controller hands it to the chat service, which stores it as SENT.',
+        'The message is pushed to the recipient’s private queue, and a confirmation to the sender’s.',
+        'Typing events and read receipts travel the same way over /typing and /read.',
+        'When the recipient opens the chat, their messages become READ and the sender is told.',
+      ],
+      algorithms: [
+        { k: 'Per-user routing', v: 'convertAndSendToUser resolves a destination from the authenticated principal, so a message can only reach its addressee.' },
+        { k: 'Sliding-window rate limit', v: 'Each user has a queue of upload timestamps. Entries older than an hour are dropped; a 21st upload inside the window is refused.' },
+        { k: 'Presence', v: 'An event listener updates online status and last-seen time when sockets connect and disconnect.' },
+      ],
+      decisions: [
+        { k: 'JWT inside the STOMP frame', v: 'Browsers can’t set custom headers on a WebSocket upgrade, so the token travels in the first STOMP CONNECT frame and is verified before anything else.' },
+        { k: 'Two ordered security filter chains', v: 'One chain covers /ws/**, a second covers the REST API. Order 1 and 2 keep neither from shadowing the other.' },
+        { k: 'Simple in-memory broker', v: 'Spring’s simple broker keeps the stack small. The trade-off: it suits one instance, and scaling out would need an external broker.' },
+      ],
+      challenges: [
+        { k: 'Identity on a persistent connection', v: 'REST can check a header per request. A socket authenticates once, so the check moved into a channel interceptor on CONNECT.' },
+        { k: 'Abuse of file uploads', v: 'The upload limiter is per user and time-windowed, so one account can’t flood storage.' },
+      ],
+      build: [
+        { k: 'Backend', v: 'Spring Boot and Spring Security with BCrypt and stateless JWT, in 59 Java classes across controllers, services, repositories, entities and DTOs.' },
+        { k: 'Frontend', v: 'React single-page client, Vite build, a connection banner for connecting and reconnecting states.' },
+        { k: 'Delivery', v: 'A Dockerfile for the backend and a client deployment on Vercel. Whether every feature above works end to end in that deployment has not been re-tested for this site.' },
+      ],
+      stack: [
+        { k: 'Spring Boot', v: 'backend framework' },
+        { k: 'STOMP / SockJS', v: 'messaging over WebSocket' },
+        { k: 'JWT', v: 'stateless auth' },
+        { k: 'JPA', v: 'persistence' },
+        { k: 'Cloudinary', v: 'file storage' },
+      ],
+      status: {
+        built: ['Registration and login', 'One-to-one real-time chat', 'Typing indicators', 'Read receipts (SENT, READ)', 'Reactions', 'Reply-to', 'Presence', 'File sharing'],
+        partial: ['A DELIVERED status is defined in the model but not set yet'],
+        planned: ['Group conversations', 'Message editing and deletion', 'Push notifications'],
+      },
+      mine: 'My first hands-on backend project. I started from tutorials and learned by implementing and experimenting. All 12 commits are from my accounts, but I did not design this architecture independently, and the repository does not record which parts follow the tutorials.',
+    },
+  },
+
+  /* ------------------------------------------------------------ VOYAGEIQ */
+  {
+    id: 'voyageiq',
+    no: '02',
+    name: 'VoyageIQ',
+    caption: 'Maritime routing',
+    headline: 'The ocean has no roads.|So I built one.',
+    year: '2026',
+    simple: {
+      problem: 'A ship can’t sail in a straight line. Continents, canals and narrow straits are in the way.',
+      does: 'VoyageIQ finds the shortest sailable route between two ports and checks every leg against real coastline.',
+      why: 'The route that looks shortest on a map is often the one that crosses a continent.',
+    },
+    note: 'World map drawn from VoyageIQ’s own graph and port data. The route is a schematic of Shanghai to Rotterdam, not engine output.',
+    links: [
+      { label: 'Engine on GitHub', href: 'https://github.com/suprithdotenv/maritime-route-engine' },
+      { label: 'Version 1 in Java', href: 'https://github.com/suprithdotenv/VoyageIQ' },
+    ],
+    deep: {
+      kicker: 'Geospatial routing engine',
+      motivation:
+        'Land has road networks. The sea has none, so VoyageIQ builds one: a coarse global graph for fast search, then real coastline geometry to keep every segment honest.',
+      flowTitle: 'Follow one route request',
+      flow: [
+        { id: 'snap', label: 'Snap to water', sub: 'nearest navigable water', detail: 'Origin and destination are validated and snapped to the nearest navigable water polygon, so a port on the coast starts at sea.' },
+        { id: 'los', label: 'Line of sight', sub: '< 400 km, open water', detail: 'If the two points are close and nothing blocks the straight line, the graph is skipped and the direct route comes back immediately.' },
+        { id: 'graph', label: 'Ocean graph', sub: '3,116 nodes · 10,718 edges', detail: 'A precomputed graph on a 3.5° grid. Every edge was validated against water polygons, so no edge crosses land.' },
+        { id: 'path', label: 'Shortest path', sub: 'Dijkstra / A*', detail: 'NetworkX searches the graph. Edge weights are geodesic distances on the WGS-84 ellipsoid (pyproj), not flat-map distances.' },
+        { id: 'choke', label: 'Chokepoints', sub: '7 corridors defined', detail: 'The coarse route is scanned for the passages it uses: Suez, Bab-el-Mandeb, Hormuz, Malacca, Gibraltar, Dover and Panama. Six are supported by the current data; Panama is flagged as a known data limitation.' },
+        { id: 'refine', label: 'Refine corridor', sub: '200 km buffer · 3 levels', detail: 'A finer sub-graph is built only inside a 200 km corridor around the coarse route (3.5° to 1.0° to ultra-fine), so the path gets smoother and shorter without a global blow-up.' },
+        { id: 'valid', label: 'Validate', sub: '42,029 water polygons', detail: 'Every segment of the final route is tested against OSM water polygons through a Shapely STRtree spatial index. A segment that touches land is rejected.' },
+      ],
+      workflowTitle: 'What happens to a request',
+      workflow: [
+        'POST /route with an origin and a destination.',
+        'Both points are snapped to water; close pairs with a clear line of sight return immediately.',
+        'Otherwise they join the global graph and Dijkstra / A* finds the coarse route.',
+        'Chokepoints on the route are detected and reported.',
+        'A corridor around the route is re-meshed at finer resolution and searched again.',
+        'The refined route is validated segment by segment against the coastline.',
+      ],
+      algorithms: [
+        { k: 'Hybrid search', v: 'Search is cheap on a coarse graph, but correctness needs geometry. The graph answers “which way”; the geometry answers “is it really water”.' },
+        { k: 'Spatial index', v: 'Testing a segment against 42,029 polygons by brute force is far too slow. An STRtree (a tree of bounding boxes) narrows each test to the few polygons nearby.' },
+        { k: 'Corridor re-meshing', v: 'Instead of refining the whole planet, only a 200 km band around the coarse path is re-meshed. Cost grows with route length, not with the size of the world.' },
+      ],
+      decisions: [
+        { k: 'Geodesic distance (pyproj)', v: 'Flat-map distance drifts on long routes. The engine measures on the WGS-84 ellipsoid, aiming for sub-kilometre accuracy.' },
+        { k: 'Hand-verified corridors', v: 'A 3.5° grid cannot represent a canal a few hundred metres wide, so Suez, Hormuz, Malacca and others use verified waypoint sequences.' },
+        { k: 'Rebuilt in Python', v: 'Version 1 (Sep 2026) was Java / Spring Boot with a custom Dijkstra and regional graph builder. The Nov 2026 rewrite moved onto Shapely and NetworkX, which made geometry validation and corridor refinement practical.' },
+      ],
+      challenges: [
+        { k: 'Narrow passages', v: 'Suez is a canal, not open sea. Dedicated corridor definitions, plus scripts that measure canal width and simplify the interior path, keep the route inside it.' },
+        { k: 'Routes that cross land', v: 'Every segment is validated; graph edges that fail are dropped.' },
+        { k: 'Scale', v: 'A line-of-sight shortcut for short hops, and refinement limited to a corridor.' },
+      ],
+      build: [
+        { k: 'Backend', v: 'FastAPI service with POST /route, POST /route/debug and GET /health, Pydantic schemas, and a routing service that orchestrates snap, graph, refine and validate.' },
+        { k: 'Frontend', v: 'React + TypeScript + Leaflet dashboard: pick ports or click the map, preset trade routes, toggles for coarse route, refined route and chokepoint overlays.' },
+        { k: 'Tests', v: 'Five pytest modules: data loading, global routing, narrow passages, regional refinement and the API.' },
+      ],
+      stack: [
+        { k: 'FastAPI', v: 'typed API, quick to test' },
+        { k: 'NetworkX', v: 'graph search' },
+        { k: 'Shapely', v: 'geometry + STRtree' },
+        { k: 'pyproj', v: 'geodesic distance' },
+        { k: 'React + Leaflet', v: 'map dashboard' },
+      ],
+      status: {
+        built: ['Global routing', 'Three-level refinement', 'Chokepoint detection', 'REST API', 'Leaflet dashboard', 'pytest suite'],
+        partial: ['Panama corridor: flagged as a data limitation'],
+        planned: ['ML layer: AIS data, weather, ETA prediction'],
+      },
+      mine: 'Sole author of both repositories. Built first in Java / Spring Boot, then rebuilt in Python / FastAPI.',
+    },
+  },
+
+  /* ------------------------------------------------------------ RETRIEVA */
+  {
+    id: 'retrieva',
+    no: '03',
+    name: 'Retrieva',
+    caption: 'Document intelligence',
+    headline: 'An answer you can check.|Page by page.',
+    year: '2026',
+    simple: {
+      problem: 'Technical PDFs are long, often scanned, and hard to search. Asking an AI is fast, but you can’t tell whether it made the answer up.',
+      does: 'Retrieva reads your documents, answers questions from them, and shows the pages behind each claim, or says it doesn’t know.',
+      why: 'An answer you can verify beats an answer that merely sounds right.',
+    },
+    note: 'Pipeline drawn from the code’s own parameters. Not a screenshot of the application.',
+    links: [{ label: 'Retrieva on GitHub', href: 'https://github.com/suprithdotenv/Retrieva' }],
+    deep: {
+      kicker: 'Retrieval-augmented generation · started as “ASTRA Intel”',
+      motivation:
+        'Language models answer fluently whether or not the evidence exists. Retrieva retrieves first, answers only from what it found, and then checks its own answer against the pages.',
+      flowTitle: 'Follow one question',
+      flow: [
+        { id: 'ingest', label: 'Ingest', sub: 'PyMuPDF · Tesseract OCR', detail: 'Text is read page by page. If a page has no text layer, it is rendered to an image and read with Tesseract OCR.' },
+        { id: 'chunk', label: 'Chunk', sub: 'page-aware · ≤ 1,200 chars', detail: 'Each page is split into sentences, then packed into chunks of up to 1,200 characters, so every chunk keeps its page number.' },
+        { id: 'embed', label: 'Embed', sub: 'MiniLM → pgvector', detail: 'Chunks are embedded with all-MiniLM-L6-v2 and stored in PostgreSQL with pgvector.' },
+        { id: 'retrieve', label: 'Retrieve', sub: 'cosine ≤ 0.8 · top 12', detail: 'The question is embedded the same way. Chunks within cosine distance 0.8 are ranked and the closest 12 are kept.' },
+        { id: 'rerank', label: 'Rerank', sub: 'cross-encoder · top 5', detail: 'A cross-encoder (ms-marco-MiniLM) reads the question and each chunk together and re-scores them. The best 5 go forward.' },
+        { id: 'answer', label: 'Answer', sub: 'LLM · evidence only', detail: 'An LLM (via Groq) answers under strict rules: use only the evidence, cite pages as [Page X], and say when the exact fact isn’t there. Earlier turns of the conversation are included.' },
+        { id: 'verify', label: 'Verify', sub: 'claims vs pages', detail: 'The answer is split into sentence claims. Each is matched to the retrieved chunks by content-word overlap. A claim counts as supported at 30% overlap.' },
+      ],
+      workflowTitle: 'From upload to a checked answer',
+      workflow: [
+        'Upload a PDF. Pages with no text layer are read with OCR.',
+        'Pages become sentence-packed chunks that remember their page, and are embedded into pgvector.',
+        'Ask a question. Candidate chunks are found by vector search, then reranked by a cross-encoder.',
+        'The model writes an answer using only those chunks, citing pages.',
+        'Each sentence is checked against the evidence. Confidence is the fraction of supported claims.',
+        'The response returns the answer, its verification and the source pages.',
+      ],
+      algorithms: [
+        { k: 'Two-stage retrieval', v: 'A fast bi-encoder finds 12 candidates cheaply; a slower cross-encoder, which reads question and chunk together, picks the best 5. Recall first, precision second.' },
+        { k: 'Claim verification', v: 'confidence = supported claims ÷ all claims. An answer is “grounded” at 0.70 or above. Sentences like “Source: …” are ignored.' },
+        { k: 'Abstention', v: 'If the answer says the information can’t be determined, the response is flagged as abstained instead of presented as an answer.' },
+      ],
+      decisions: [
+        { k: 'Verify after generating', v: 'Prompt rules reduce invention, but only a separate check can catch it. The check runs on every answer.' },
+        { k: 'Page-aware chunks', v: 'Chunks never cross a page, so every citation points to a real page a human can open.' },
+        { k: 'Cosine cut-off', v: 'Chunks further than 0.8 from the question are excluded before reranking, so weak matches can’t reach the model.' },
+      ],
+      challenges: [
+        { k: 'Scanned PDFs', v: 'Pages without text are rasterised at 2× and OCR’d, so scans are searchable like any other document.' },
+        { k: 'An honest limit', v: 'Verification is lexical: it catches claims with no support, but not subtle contradictions. A semantic entailment check would be the next step.' },
+      ],
+      build: [
+        { k: 'Backend', v: 'FastAPI with /upload, /search, /ask, /documents, /conversations, plus summaries and two-document comparison.' },
+        { k: 'Frontend', v: 'React client for uploading, asking and reading sources.' },
+        { k: 'Memory', v: 'Conversations are stored, and earlier turns are fed back so follow-up questions make sense.' },
+      ],
+      stack: [
+        { k: 'PyMuPDF + Tesseract', v: 'text and OCR' },
+        { k: 'sentence-transformers', v: 'embeddings and reranking' },
+        { k: 'pgvector', v: 'vector search' },
+        { k: 'FastAPI', v: 'API' },
+        { k: 'React', v: 'client' },
+      ],
+      status: {
+        built: ['PDF ingestion with OCR fallback', 'Semantic search', 'Cross-encoder reranking', 'Grounded answers with page citations', 'Claim verification and abstention', 'Summaries and comparison', 'Conversation memory'],
+        partial: [],
+        planned: ['Semantic entailment check for verification'],
+      },
+      mine: 'Sole author.',
+    },
+  },
+
+  /* --------------------------------------------------------- ASTRA CHRONUS */
+  {
+    id: 'astra-chronus',
+    no: '04',
+    name: 'ASTRA Chronus',
+    caption: 'Predictive defence systems',
+    headline: 'Predict the threat.|Before it moves.',
+    year: '2026',
+    simple: {
+      problem: 'A drone doesn’t announce where it’s heading. Defending against one means guessing its next moves before it makes them.',
+      does: 'ASTRA Chronus is a simulation that tracks a drone, predicts its path, scores how dangerous it looks, and plans interceptions on a radar console.',
+      why: 'It explores how prediction could make defence faster. It is a simulation only, never connected to real sensors or weapons.',
+    },
+    note: 'Schematic drawn for this site to show the pipeline. It is not a screenshot of the application.',
+    links: [
+      { label: 'Simulator on GitHub', href: 'https://github.com/reyyishreyas/Astra-chronus-ai-' },
+      { label: 'ASTRA research pipeline', href: 'https://github.com/ASTRA-BMSIT/astra-chronus' },
+    ],
+    deep: {
+      kicker: 'Collaborative project · ASTRA team, BMSIT&M',
+      motivation:
+        'A collaborative engineering project developed with the ASTRA team at BMSIT, exploring predictive intelligence, autonomous systems and counter-UAS simulation. The idea: do not only react to where a drone is, anticipate where it is going.',
+      flowTitle: 'One tick of the simulation (0.1 s)',
+      flow: [
+        { id: 'motion', label: 'Drone motion', sub: '5 flight behaviours', detail: 'A generator advances the drone along a precomputed path: normal flight, loitering, hovering, evasive movement or fast approach.' },
+        { id: 'radar', label: 'Radar telemetry', sub: '50-frame window', detail: 'Noisy position readings are collected into a sliding window of 50 frames: position, velocity, acceleration, speed, heading, turn rate and curvature.' },
+        { id: 'class', label: 'Behaviour class', sub: 'rule-based heuristics', detail: 'Thresholds on speed, displacement and altitude variance label the flight mode. A neural classifier (Conv + BiGRU) is defined in the code but is not trained or shipped; the running system uses the rules.' },
+        { id: 'threat', label: 'Threat score', sub: '0–100 · LOW to CRITICAL', detail: 'Base score for the behaviour, plus classifier confidence, speed, proximity to the protected zone and manoeuvre variance. The total is clipped to 100 and mapped to a level.' },
+        { id: 'gru', label: 'GRU prediction', sub: '100 future waypoints', detail: 'After 50 frames of tracking, a 2-layer GRU (128 hidden units) predicts the path ahead, rolled out in batches. If the model can’t load, a kinematic fallback takes over and the API reports which one produced the path.' },
+        { id: 'aim', label: 'Aim points', sub: 'time-of-flight matching', detail: 'For each predicted waypoint, compare when the drone gets there with how long a missile would take. The points where those times agree become aim points.' },
+        { id: 'fire', label: 'Interceptors', sub: 'sequential · up to 9', detail: 'Virtual interceptors launch one at a time at 220 m/s along a straight line to their aim point. A hit is within 35 m. If all nine miss, or the drone reaches its destination, the mission fails.' },
+        { id: 'ui', label: 'Radar console', sub: 'React + Vite · 3D canvas', detail: 'A mission-control UI polls the API each tick and draws live tracking, predicted paths, threat zones, interceptor paths and engagement status, with a threat timeline chart.' },
+      ],
+      workflowTitle: 'Mission phases',
+      workflow: [
+        'TRACKING (ticks 1–49): build the 50-frame telemetry window.',
+        'PREDICTING (tick 50 onward): the GRU predicts 100 future waypoints and aim points are computed.',
+        'INTERCEPT_FIRED: interceptors launch sequentially, one per target priority.',
+        'TARGET_NEUTRALIZED: a hit within 35 m removes the drone from the airspace.',
+        'FAILED: all nine miss, or the drone reaches its destination.',
+      ],
+      algorithms: [
+        { k: 'Threat score', v: 'base(behaviour: 10 to 85) + 20 × confidence + speed (≤ 15) + proximity (≤ 15, linear across a 500 m zone) + manoeuvre variance (≤ 10), clipped to 100. LOW under 30, MEDIUM from 30, HIGH from 55, CRITICAL from 80.' },
+        { k: 'Aim by time of flight', v: 'For each predicted point i, the drone arrives at (i + 1) × 0.1 s and a missile needs distance ÷ 220 m/s. The points with the smallest time error, kept apart from each other, become the aim points.' },
+        { k: 'Long-horizon rollout', v: 'The GRU predicts a step at a time. For 100 steps it works in batches of 50, rebuilding velocity, acceleration, heading and turn rate from its own predictions so the next batch sees consistent inputs.' },
+      ],
+      decisions: [
+        { k: 'Aim where it will be', v: 'Interceptors fly a straight line to a predicted point instead of chasing the current position. There is no guidance after launch, so the quality of the prediction decides the outcome.' },
+        { k: 'A fallback that keeps the simulation alive', v: 'If the GRU fails, a kinematic extrapolator (median acceleration plus a coordinated-turn estimate) takes over, and the response labels the source as “model” or “kinematic_fallback”.' },
+        { k: 'Sequential interception', v: 'Interceptors launch one at a time. The next one only goes once the previous has hit or missed, instead of firing every aim point at once.' },
+      ],
+      challenges: [
+        { k: 'No real data', v: 'The model was trained on about 30,000 synthetically generated trajectories (roughly 25 GB, kept outside GitHub). Everything it knows comes from simulated flight physics.' },
+        { k: 'Honest limits', v: 'The classifier is rule-based at runtime, some UI labels still say “LSTM” although the production model is a GRU, and there is no CI or Docker yet. The README says so itself.' },
+      ],
+      build: [
+        { k: 'Backend', v: 'FastAPI with /api/init, /api/step, /api/reset and /api/health. PyTorch for the model, NumPy and pandas for data, scikit-learn for scaling.' },
+        { k: 'Frontend', v: 'React + Vite console with a 3D canvas radar view and a threat timeline chart.' },
+        { k: 'Training', v: 'AdamW with cosine annealing, 40 epochs, batch 128, early stopping. The demo needs only an 854 KB checkpoint.' },
+      ],
+      stack: [
+        { k: 'PyTorch', v: 'GRU trajectory model' },
+        { k: 'FastAPI', v: 'simulation API' },
+        { k: 'NumPy', v: 'telemetry + physics' },
+        { k: 'React + Vite', v: 'radar console' },
+      ],
+      status: {
+        built: ['Tick-based simulation', 'Five drone behaviours', 'GRU path prediction', 'Rule-based classification', 'Threat scoring', 'Interceptor simulation', '3D radar console'],
+        partial: ['Neural behaviour classifier: defined, not trained'],
+        planned: ['Real-sensor integration is out of scope: this is a simulation'],
+      },
+      mine: 'I’m on the ASTRA technical team that builds Chronus. In ASTRA’s research pipeline repository I wrote the IMM-EKF prediction baseline (706 lines plus 703 lines of tests, merged as PR #11).',
+      mineNote: 'The simulator described above lives in a teammate’s repository, so I don’t claim any of it as my own.',
+    },
+  },
+
+  /* ---------------------------------------------------------- NEXABILITY */
+  {
+    id: 'nexability',
+    no: '05',
+    name: 'NexAbility',
+    caption: 'Inclusive hiring',
+    headline: 'Score the skills.|Not the disclosure.',
+    year: '2026',
+    badge: 'Top 5 teams, college level',
+    simple: {
+      problem: 'Job platforms rarely say whether a workplace can support someone with a disability, so candidates apply blind or stay quiet.',
+      does: 'NexAbility matches people to jobs on skills alone, and shows separately what each employer offers, with a direct way to ask for adjustments.',
+      why: 'Hiring should judge ability, not what someone chooses to disclose.',
+    },
+    note: 'Companion prototype shown: the Accessible Interview Room, a live deployment.',
+    links: [
+      { label: 'NexAbility on GitHub', href: 'https://github.com/suprithdotenv/nexability' },
+      { label: 'Interview Room, live', href: 'https://accessible-interview-room.onrender.com/' },
+    ],
+    deep: {
+      kicker: 'Team project · selected among the top 5 college teams',
+      motivation:
+        'Platforms usually fold “fit” and “accessibility” into one score or one badge. That either penalises people who disclose, or hides the gaps. NexAbility keeps them apart.',
+      flowTitle: 'Follow one match request',
+      flow: [
+        { id: 'ui', label: 'React app', sub: 'React 19 · WCAG 2.2 AA contrast', detail: 'Candidate and employer interfaces. Access tokens are held in memory only, never in localStorage.' },
+        { id: 'api', label: 'FastAPI platform', sub: 'auth · profiles · jobs', detail: 'The core service: authentication, candidate and employer profiles, jobs, applications, resumes, accommodation requests, validation and database sessions.' },
+        { id: 'store', label: 'Object storage', sub: 'Supabase', detail: 'Private resume and job-description files. The API stores the file, then records it in the database.' },
+        { id: 'ml', label: 'Matching service', sub: 'separate service · port 8001', detail: 'A standalone service that embeds resumes and jobs (768-dimensional E5 embeddings) and ranks matches by vector similarity.' },
+        { id: 'db', label: 'PostgreSQL + pgvector', sub: 'Neon serverless', detail: 'Relational data and vector chunks live in one database, so similarity search can join straight to profiles.' },
+        { id: 'rank', label: 'Ranking rule', sub: 'skills decide the rank', detail: 'ranking_score equals the professional match score. Accessibility compatibility is computed alongside it, shown beside each job and never added to the rank.' },
+      ],
+      workflowTitle: 'From résumé to ranked jobs',
+      workflow: [
+        'A candidate uploads a résumé PDF; the file goes to private storage and a record is created.',
+        'The backend extracts text, splits it into chunks and stores 768-d vectors in pgvector.',
+        'Clicking “AI match” asks the matching service for the candidate’s best jobs.',
+        'It runs a cosine-similarity query and computes a professional match score from 0 to 100.',
+        'Each job’s accessibility offering is evaluated separately against the needs the candidate chose to declare.',
+        'Matches under the threshold (60 by default) drop out; the top seven come back, enriched with the company profile.',
+      ],
+      algorithms: [
+        { k: 'Two scores, never mixed', v: 'Professional fit (skills, experience, semantic similarity) alone decides rank. Accessibility is the average of each declared need’s status: AVAILABLE 100, ON_REQUEST 75, NOT_SPECIFIED 40, UNAVAILABLE 0. It is displayed, not blended in.' },
+        { k: 'Semantic matching', v: 'Résumés and jobs are chunked and embedded as 768-dimensional vectors. pgvector’s cosine-distance operator finds the closest chunks.' },
+        { k: 'Token rotation', v: 'Access tokens last 15 minutes and refresh tokens 7 days. Each refresh issues a new pair and checks a revocation table, so a stolen refresh token has a short life.' },
+      ],
+      decisions: [
+        { k: 'Four statuses, not a yes/no badge', v: 'Silence is not the same as “no”. NOT_SPECIFIED is its own state, so gaps stay visible and an accommodation can be requested.' },
+        { k: 'ML as a separate service', v: 'Embedding models are heavy. Keeping them out of the API process keeps sign-in and CRUD fast, and lets the service be developed and deployed on its own.' },
+        { k: 'Vectors inside Postgres', v: 'pgvector keeps embeddings beside the relational data they join with, instead of running a second database.' },
+      ],
+      challenges: [
+        { k: 'Three people, three layers', v: 'Work was split along service boundaries (frontend, backend, ML) with a REST contract between them. The backend has GitHub Actions CI, and pull requests get CodeRabbit review.' },
+        { k: 'Privacy by design', v: 'Disclosure is voluntary. Candidates declare needs on their own terms, and the ranking function never reads them.' },
+      ],
+      build: [
+        { k: 'Backend', v: 'FastAPI + SQLAlchemy 2.0. Argon2 password hashing, JWT access and refresh tokens, email OTP, Google OAuth, Supabase storage.' },
+        { k: 'Frontend', v: 'React 19 single-page app with an in-memory auth guard and token refresh on 401.' },
+        { k: 'ML', v: 'Standalone matching service: chunking, E5 embeddings, vector store access, ranking.' },
+      ],
+      stack: [
+        { k: 'FastAPI', v: 'platform API' },
+        { k: 'SQLAlchemy', v: 'data layer' },
+        { k: 'pgvector', v: 'vector similarity' },
+        { k: 'Argon2 + JWT', v: 'authentication' },
+        { k: 'React 19', v: 'accessible UI' },
+      ],
+      status: {
+        built: ['Authentication, OTP, OAuth', 'Candidate and employer profiles', 'Jobs and applications', 'Résumé ingestion', 'Semantic matching', 'Accommodation requests'],
+        partial: ['AI agents (accommodation interview, candidate intelligence)'],
+        planned: ['Video interviews'],
+      },
+      mine: 'Team of three. I set up the repository and built the backend platform: APIs, storage and authorization. Apeksha Devadiga built the frontend and Anushka Uppin built the ML matching service.',
+      mineNote: 'About 3,800 lines of the backend by git blame.',
+    },
+  },
+
+  /* ------------------------------------------------- ACCESSIBLE INTERVIEW ROOM */
+  {
+    id: 'interview-room',
+    no: '06',
+    name: 'Accessible Interview Room',
+    caption: 'Captions + sign-language avatar',
+    headline: 'A hearing interviewer. A Deaf candidate.|One room.',
+    year: '2026',
+    badge: 'Prototype · signs pending ISL review',
+    simple: {
+      problem: 'A Deaf or hard-of-hearing candidate can’t follow a spoken interview without captions or an interpreter.',
+      does: 'The interviewer speaks. The room shows live English captions and a 3D avatar that signs the sentence, using signs authored for this project.',
+      why: 'It explores how an interview could be made accessible in real time. The signs still need review by an ISL signer, so it is a prototype, not a replacement for one.',
+    },
+    note: 'Frames are screenshots of the live app, captured 5 December 2026. The avatar is a Mixamo model, which is not redistributed on this site. A screen recording is to follow.',
+    links: [
+      { label: 'Open the live room', href: 'https://accessible-interview-room.onrender.com/' },
+      { label: 'Source on GitHub', href: 'https://github.com/suprithdotenv/accessible-interview-room' },
+    ],
+    deep: {
+      kicker: 'React · Three.js · Web Speech API · WebRTC',
+      motivation:
+        'Turn a spoken sentence into something a Deaf candidate can follow as it happens, in two ways at once: written captions and a signing avatar.',
+      flowTitle: 'Follow one sentence',
+      flow: [
+        { id: 'speech', label: 'Speech recognition', sub: 'browser Web Speech API', detail: 'Interim text shows as live captions. A sentence is finalised at ? . ! or after an 850 ms pause, and repeats within 3 seconds are dropped.' },
+        { id: 'gloss', label: 'Text to ISL gloss', sub: 'rule-based, no LLM', detail: 'Hand-written rules drop is/am/are and stopwords, reorder toward subject-object-verb, lemmatise verbs, and put negation and question words last. A separate path handles Hindi input.' },
+        { id: 'queue', label: 'Sentence queue', sub: 'first in, first out', detail: 'The avatar finishes one sentence and returns to a neutral pose before the next. The panel labels sentences SIGNING, QUEUED and WAITING.' },
+        { id: 'avatar', label: 'Avatar player', sub: 'Three.js on a Mixamo rig', detail: 'Each sign is a table of bone rotations applied to the skeleton. A word with no table is fingerspelled with the 26 authored A to Z tables.' },
+        { id: 'room', label: 'Room and captions', sub: 'WebRTC + WebSocket', detail: 'Two-person rooms with WebSocket signalling, a live caption feed and a transcript drawer. The code also contains a LiveKit service module.' },
+      ],
+      workflowTitle: 'From a spoken sentence to a sign',
+      workflow: [
+        'The interviewer says “Can you introduce yourself?”. Captions appear while they speak.',
+        'At the question mark the sentence is finalised and handed to the converter.',
+        'The converter returns a gloss: YOU INTRODUCE YOURSELF (as shown in the live app).',
+        'The queue holds it; the panel marks the sentence SIGNING.',
+        'YOU has a dedicated authored sign. INTRODUCE and YOURSELF have none in the sign tables, so the avatar fingerspells them letter by letter.',
+        'The avatar returns to rest and the next queued sentence begins.',
+      ],
+      algorithms: [
+        { k: 'Sentence finalisation', v: 'Speech engines emit short fragments. Waiting for punctuation or an 850 ms pause stops the avatar restarting on “Can you…” and then “introduce yourself”.' },
+        { k: 'Gloss ordering', v: 'English is subject-verb-object. The converter reorders toward the subject-object-verb order the project assumes for ISL, with question words last. That assumption is the project’s own and has not been reviewed by a signer.' },
+        { k: 'Fingerspelling fallback', v: 'Any token without a word table is spelled with the A to Z tables, so no word is silently dropped.' },
+      ],
+      decisions: [
+        { k: 'Authored signs, not motion capture', v: 'Signs are bone-rotation tables. That keeps the model and data small and editable, but each sign is only as accurate as its author’s reading of ISL.' },
+        { k: 'Load the 3D model once', v: 'An earlier version reloaded the 2.2 MB model on every state change and lagged. The scene now loads once and uses ref-bound callbacks.' },
+        { k: 'One sentence at a time', v: 'A strict queue stops animations from overlapping and keeps the signing readable.' },
+      ],
+      challenges: [
+        { k: 'Lag from reloading the model', v: 'Callbacks in the effect’s dependency list disposed and rebuilt the WebGL context during animation. Fixed with an empty dependency list.' },
+        { k: 'Fragmented speech', v: 'Partial recognition results (“Can you”, then “introduce yourself”) caused restarts. Fixed by finalising on punctuation or a pause.' },
+      ],
+      build: [
+        { k: 'Client', v: 'React 19, TypeScript, Vite 8 and Tailwind v4, with a Three.js avatar.' },
+        { k: 'Server', v: 'A Node server with WebSocket signalling, deployed on Render.' },
+        { k: 'Checks', v: 'Node test scripts for the queue, the gloss engine and technical interview questions are in the repository.' },
+      ],
+      stack: [
+        { k: 'Three.js', v: '3D avatar' },
+        { k: 'Web Speech API', v: 'captions' },
+        { k: 'WebRTC', v: 'two-person rooms' },
+        { k: 'React + TypeScript', v: 'client' },
+      ],
+      status: {
+        built: ['Live English captions', 'Sentence queue with SIGNING, QUEUED and WAITING states', 'Rule-based English to gloss converter', 'Avatar signing with fingerspelling fallback', 'Two-person rooms over WebRTC'],
+        partial: ['About 280 authored word signs, all marked needs-ISL-review in the code', 'Gloss output has rough edges, for example “Tell me about your experience” becomes I YOUR EXPERIENCE TELL'],
+        planned: ['Review of every sign by an ISL signer'],
+      },
+      mine: 'All 7 commits are from my accounts (2 and 3 November 2026). The sign mappings are mine to document but have not been validated by an ISL signer, so this is not a validated ISL translation system.',
+      mineNote: 'The avatar model is Adobe Mixamo’s Y Bot; redistribution permission has not been established, so it is not bundled here.',
+    },
+  },
+
+];
+
+/* --------------------------------------------------------------- IMPACT */
+/* Project folders: ordered by repository evidence (first commit / creation date), not by importance.
+   `chapter` is the folder tab. Dates are repository activity, never project inception. */
+export type Showcase = { id: Project['id']; chapter: string; title: string; beat: string; when: string; team?: string; proof?: string };
+export const showcase: Showcase[] = [
+  { id: 'yapp', chapter: 'First steps', title: 'Yapp', beat: 'Where my backend journey began. A tutorial-guided project through which I explored authentication, real-time communication and the foundations of a full-stack application.', when: 'Repository activity 20 Aug to 4 Sep 2026 · 12 commits' },
+  { id: 'voyageiq', chapter: 'Geospatial engineering', title: 'VoyageIQ', beat: 'A maritime routing engine: a global ocean graph, a corridor-only regional refinement, and a validation pass that checks every leg against water polygons.', when: 'First repository 4 Sep 2026 · engine republished 23 Nov 2026' },
+  { id: 'retrieva', chapter: 'Document intelligence', title: 'Retrieva', beat: 'Answers drawn from technical PDFs, with page-level citations, so a claim can be checked against the page it came from.', when: 'Repository activity 29 Sep to 24 Nov 2026 · 16 commits' },
+  { id: 'astra-chronus', chapter: 'Defence technology', title: 'ASTRA CHRONUS', beat: 'A team research simulation of a counter-UAS pipeline, built with ASTRA at BMSIT. My documented contribution is the IMM-EKF prediction baseline.', when: 'Fork 23 Oct 2026 · pull request #11 merged 24 Oct 2026', team: 'Team project with ASTRA, BMSIT · simulation only' },
+  { id: 'nexability', chapter: 'Building beyond tutorials', title: 'NexAbility', beat: 'An accessibility-focused hiring platform that ranks jobs on professional fit and shows workplace accessibility beside each one, never blended into the rank.', when: 'Repository activity 27 Oct to 23 Nov 2026 · 25 commits', team: 'Team project', proof: 'Top 5 teams selected at college level to represent BMSIT. Certificate or announcement to follow.' },
+  { id: 'interview-room', chapter: 'Engineering for accessibility', title: 'Accessible Interview Room', beat: 'Live captions and a signing avatar for a Deaf candidate. A prototype: the sign mappings are pending review by an ISL signer.', when: 'Repository activity 2 to 3 Nov 2026 · 7 commits' },
+];
+
+export const facts = [
+  { n: '5', label: 'Systems built end to end', sub: 'routing, hiring, messaging, defence simulation, document intelligence' },
+  { n: '3', label: 'Live deployments', sub: 'Yapp, Accessible Interview Room, AR/VR Hub site' },
+  { n: 'Top 5', label: 'Teams at college level', sub: 'NexAbility, selected to represent BMSIT&M' },
+];
+
+/* --------------------------------------------------------------- SKILLS
+   Only technologies with evidence in Suprith's own repositories.
+   Excluded after the audit: Redis, PyTorch, Linux, Nginx, Kafka (no usage found). */
+export type Skill = { name: string; evidence: string; projects: Project['id'][] };
+export type SkillGroup = { id: string; title: string; blurb: string; skills: Skill[] };
+
+export const skillGroups: SkillGroup[] = [
+  {
+    id: 'languages', title: 'Languages', blurb: 'What the code is written in.',
+    skills: [
+      { name: 'Java', evidence: 'Yapp backend (59 Java classes) and VoyageIQ version 1', projects: ['yapp', 'voyageiq'] },
+      { name: 'Python', evidence: 'FastAPI backends for NexAbility, Retrieva and VoyageIQ', projects: ['voyageiq', 'nexability', 'retrieva'] },
+      { name: 'JavaScript', evidence: 'React clients: Yapp, NexAbility, AR/VR Hub', projects: ['yapp', 'nexability'] },
+      { name: 'TypeScript', evidence: 'VoyageIQ dashboard, Accessible Interview Room', projects: ['voyageiq', 'interview-room'] },
+      { name: 'SQL', evidence: 'PostgreSQL and pgvector queries, JPA and SQLAlchemy models', projects: ['nexability', 'retrieva', 'yapp'] },
+      { name: 'C++', evidence: 'Data-structure solutions in TUF-Solutions', projects: [] },
+    ],
+  },
+  {
+    id: 'backend', title: 'Backend engineering', blurb: 'APIs, auth and real-time.',
+    skills: [
+      { name: 'FastAPI', evidence: 'NexAbility, Retrieva, VoyageIQ, Order-Flow', projects: ['nexability', 'retrieva', 'voyageiq'] },
+      { name: 'Spring Boot', evidence: 'Yapp, VoyageIQ version 1', projects: ['yapp', 'voyageiq'] },
+      { name: 'REST APIs', evidence: 'Every backend above exposes a documented REST surface', projects: ['voyageiq', 'nexability', 'retrieva', 'yapp'] },
+      { name: 'WebSockets + STOMP', evidence: 'Yapp: JWT-checked STOMP over SockJS', projects: ['yapp'] },
+      { name: 'JWT authentication', evidence: 'Yapp (stateless sessions), NexAbility (access + refresh)', projects: ['yapp', 'nexability'] },
+      { name: 'Argon2 + OAuth + OTP', evidence: 'NexAbility sign-in: Argon2 hashing, Google OAuth, email OTP', projects: ['nexability'] },
+      { name: 'Spring Security', evidence: 'Yapp: two ordered security filter chains', projects: ['yapp'] },
+    ],
+  },
+  {
+    id: 'data', title: 'Databases & data', blurb: 'Where state lives.',
+    skills: [
+      { name: 'PostgreSQL', evidence: 'NexAbility (Neon) and Retrieva', projects: ['nexability', 'retrieva'] },
+      { name: 'pgvector', evidence: 'Vector similarity in NexAbility and Retrieva', projects: ['nexability', 'retrieva'] },
+      { name: 'SQLAlchemy', evidence: 'NexAbility, Retrieva, Order-Flow', projects: ['nexability', 'retrieva'] },
+      { name: 'Alembic', evidence: 'Migrations in NexAbility and Order-Flow', projects: ['nexability'] },
+      { name: 'JPA', evidence: 'Yapp entities and repositories', projects: ['yapp'] },
+      { name: 'Object storage', evidence: 'Supabase (NexAbility), Cloudinary (Yapp)', projects: ['nexability', 'yapp'] },
+    ],
+  },
+  {
+    id: 'systems', title: 'Systems & infrastructure', blurb: 'Shipping and keeping it working.',
+    skills: [
+      { name: 'Git + GitHub', evidence: 'All repositories, with pull-request review', projects: [] },
+      { name: 'Docker', evidence: 'Dockerfiles in Yapp and the Accessible Interview Room', projects: ['yapp'] },
+      { name: 'GitHub Actions', evidence: 'Backend CI in NexAbility and the Interview Room', projects: ['nexability'] },
+      { name: 'pytest', evidence: 'Test suites in VoyageIQ, NexAbility, Order-Flow and Astra Chronus', projects: ['voyageiq', 'nexability', 'astra-chronus'] },
+      { name: 'Vercel + Render', evidence: 'Yapp and AR/VR Hub on Vercel; Interview Room on Render', projects: ['yapp'] },
+    ],
+  },
+  {
+    id: 'intelligent', title: 'Algorithms & intelligent systems', blurb: 'Search, geometry, estimation and retrieval.',
+    skills: [
+      { name: 'Dijkstra / A*', evidence: 'VoyageIQ routing on a global ocean graph', projects: ['voyageiq'] },
+      { name: 'Computational geometry', evidence: 'Shapely + STRtree validation against 42,029 polygons', projects: ['voyageiq'] },
+      { name: 'Kalman filtering', evidence: 'IMM-EKF prediction baseline in ASTRA’s research pipeline', projects: ['astra-chronus'] },
+      { name: 'RAG', evidence: 'Retrieva: retrieve, rerank, answer, verify', projects: ['retrieva'] },
+      { name: 'OCR', evidence: 'Retrieva: Tesseract fallback for scanned pages', projects: ['retrieva'] },
+      { name: 'Semantic search', evidence: 'MiniLM and E5 embeddings in Retrieva and NexAbility', projects: ['retrieva', 'nexability'] },
+      { name: 'Cross-encoder reranking', evidence: 'Retrieva’s second-stage reranker', projects: ['retrieva'] },
+      { name: 'NumPy', evidence: 'VoyageIQ, Retrieva and NexAbility data code', projects: ['voyageiq'] },
+    ],
+  },
+  {
+    id: 'frontend', title: 'Frontend & interaction', blurb: 'What people actually touch.',
+    skills: [
+      { name: 'React', evidence: 'Five frontends, including NexAbility, Yapp and the VoyageIQ dashboard', projects: ['nexability', 'yapp', 'voyageiq', 'interview-room'] },
+      { name: 'Tailwind CSS', evidence: 'Interview Room, VoyageIQ dashboard, AR/VR Hub', projects: ['voyageiq', 'interview-room'] },
+      { name: 'Three.js / R3F', evidence: 'AR/VR Hub 3D site; the Interview Room’s signing avatar', projects: ['interview-room'] },
+      { name: 'GSAP + Framer Motion', evidence: 'AR/VR Hub site; GSAP runs this portfolio', projects: [] },
+      { name: 'WebRTC + Web Speech', evidence: 'Accessible Interview Room: live captions and call', projects: ['interview-room'] },
+      { name: 'Leaflet', evidence: 'VoyageIQ map dashboard', projects: ['voyageiq'] },
+      { name: 'Astro + Vite', evidence: 'Vite in the React apps; Astro builds this site', projects: [] },
+    ],
+  },
+];
+
+/* ------------------------------------------------------------- ARCHIVE */
+export const archive = [
+  { name: 'AR/VR Hub website', what: 'Interactive 3D site for the BMSIT&M AR/VR Hub, with a 3D event timeline.', tag: 'React Three Fiber', href: 'https://arvr-hub-website.vercel.app', repo: 'https://github.com/suprithdotenv/arvr-hub-website' },
+  { name: 'Accessible Interview Room', what: 'Live captions and a 3D Indian Sign Language avatar for Deaf candidates.', tag: 'Three.js · WebRTC', href: 'https://accessible-interview-room.onrender.com/', repo: 'https://github.com/suprithdotenv/accessible-interview-room' },
+  { name: 'Order-Flow', what: 'Food-ordering backend with FastAPI, SQLAlchemy and Alembic migrations.', tag: 'In progress', repo: 'https://github.com/suprithdotenv/Order-Flow' },
+  { name: 'DSA in C++', what: 'Data-structure solutions, auto-synced from TUF+.', tag: 'Ongoing', repo: 'https://github.com/suprithdotenv/TUF-Solutions' },
+];
+
+/* --------------------------------------------------------- INVOLVEMENT */
+export const involvement = [
+  {
+    title: 'Selected among the top 5 teams, college level',
+    org: 'NexAbility',
+    body: 'One of the five teams chosen to represent BMSIT&M.',
+    meta: ['Recognition', '2026'],
+    href: '#nexability',
+  },
+  {
+    title: 'ASTRA, BMSIT&M',
+    org: 'Technical team',
+    body: 'Armed Squad for Tactical Readiness and Awareness: a student-led defence-technology club building hands-on prototypes, with an eye on the ethics of military technology. I contribute to the Chronus work.',
+    meta: ['Club', 'Est. Sep 2025'],
+    href: 'https://github.com/ASTRA-BMSIT',
+  },
+  {
+    title: 'Coding Club, BMSIT&M',
+    org: 'Technical team',
+    body: 'The campus programming community since 2019: hackathons, tech talks, competitive programming and weekly CodeMastery sessions.',
+    meta: ['Club', 'Est. 2019'],
+    href: 'https://bmsitcodingclub.space/',
+  },
+];
+
+/** Assets still needed from Suprith: rendered as clearly marked placeholders. */
+export const pending = {
+  sap1: 'SAP photograph 1 of 2',
+  sap2: 'SAP photograph 2 of 2',
+};
+
+/** The same twelve words as `tickerWords`, grouped by what they are (no new claims). */
+export const tickerGroups: { label: string; items: string[] }[] = [
+  { label: 'Languages', items: ['Java', 'Python'] },
+  { label: 'Backend', items: ['Spring Boot', 'FastAPI', 'PostgreSQL', 'WebSockets', 'Docker'] },
+  { label: 'Frontend', items: ['React', 'Three.js'] },
+  { label: 'Methods', items: ['Dijkstra', 'RAG', 'Kalman filters'] },
+];
+export const tickerWords = ['Java', 'Python', 'Spring Boot', 'FastAPI', 'React', 'PostgreSQL', 'WebSockets', 'Docker', 'Dijkstra', 'RAG', 'Kalman filters', 'Three.js'];
