@@ -1,0 +1,72 @@
+---
+import { person } from '../data/site';
+import Crowd from './Crowd.astro';
+---
+<section class="contact" id="contact">
+  <div class="field on-dark" data-contact>
+    <div class="wrap row">
+      <article class="card-w" data-reveal>
+        <header><span>Suprith<sup>®</sup></span></header>
+        <div class="in">
+          <h3>Reach out to me</h3>
+          <div class="line">
+            <span class="k">Email</span>
+            <a class="v link-u" href={`mailto:${person.email}`}>{person.email}</a>
+            <button class="copy" data-copy={person.email}>Copy <span class="sr-only">email address</span></button>
+          </div>
+          <div class="line"><span class="k">GitHub</span><a class="v link-u" href={person.github} rel="noopener">github.com/{person.githubHandle}</a></div>
+          <div class="line"><span class="k">Based in</span><span class="v">{person.city}, India</span></div>
+          <a class="btn" href={`mailto:${person.email}`} data-magnet>Send an email <span class="ic" aria-hidden="true">↗</span></a>
+          <p class="status" role="status" data-copy-status></p>
+        </div>
+      </article>
+      <h2 class="h2 big" data-words>Let’s build<br />something<br /><span class="tone">together.</span></h2>
+    </div>
+  </div>
+
+  <footer class="foot on-dark">
+    <div class="wrap">
+      <div class="top">
+        <p class="see h2">See you<br /><span class="tone">around.</span></p>
+        <div class="cols">
+          <p class="about">Second-year engineering student at {person.collegeShort}, {person.city}. I build systems that have to work.</p>
+          <nav aria-label="Footer"><p class="h4">Navigate</p><a href="#home">Home</a><a href="#about">About</a><a href="#files">Folders</a><a href="#skills">Skills</a></nav>
+          <nav aria-label="Elsewhere"><p class="h4">Elsewhere</p><a href={person.github} rel="noopener">GitHub ↗</a><a href={`mailto:${person.email}`}>{person.email} ↗</a><a href="https://github.com/ASTRA-BMSIT" rel="noopener">ASTRA ↗</a></nav>
+        </div>
+      </div>
+    </div>
+    <Crowd />
+    <p class="legal">© 2026 {person.name}. Built with Astro, GSAP and Lenis. Local time <span data-clock>--:--</span> IST. Illustrations drawn for this site.</p>
+  </footer>
+</section>
+<style>
+  .field { color: #fff; background: radial-gradient(110% 120% at 85% 20%, #d44a2c 0%, var(--hero-hi) 40%, var(--hero-lo) 100%); padding-block: clamp(4rem, 9vw, 9rem); }
+  .row { display: grid; grid-template-columns: minmax(0, 26rem) 1fr; gap: clamp(2rem, 7vw, 8rem); align-items: center; }
+  .card-w { background: #fff; color: var(--ink); border-radius: 6px; overflow: hidden; box-shadow: 0 40px 70px -40px rgb(0 0 0 / 0.7); }
+  .card-w header { background: var(--hero-lo); color: #fff; padding: 1.3rem 1.4rem; font-weight: 800; letter-spacing: -0.04em; font-size: 1.3rem; }
+  .card-w header sup { font-size: 0.55em; }
+  .in { padding: 1.6rem 1.4rem 1.7rem; display: grid; gap: 1.1rem; }
+  .in h3 { font-size: 1.15rem; font-weight: 700; letter-spacing: -0.03em; text-align: center; margin-bottom: 0.3rem; }
+  .line { display: grid; grid-template-columns: 5rem 1fr auto; gap: 0.7rem; align-items: center; padding: 0.8rem 0; border-bottom: 1px solid var(--rule); font-size: 0.9rem; }
+  .k { color: var(--tone); font-size: 0.78rem; font-weight: 600; } .v { font-weight: 650; overflow-wrap: anywhere; }
+  .copy { font-size: 0.75rem; font-weight: 700; background: #f0f0f0; padding: 0.4rem 0.7rem; border-radius: 3px; transition: background 0.2s, color 0.2s; }
+  .copy:hover { background: var(--ink); color: #fff; }
+  .in .btn { justify-self: stretch; justify-content: space-between; }
+  .status { min-height: 1.2em; font-size: 0.78rem; color: var(--accent-text); font-weight: 650; text-align: center; margin: 0; }
+  .big { font-size: clamp(2.8rem, 8.2vw, 8.4rem); }
+  .big :global(.tone) { color: rgb(255 255 255 / 0.62); }
+  .foot { background: var(--ink); color: #fff; padding-top: clamp(3.5rem, 7vw, 7rem); overflow: clip; position: relative; }
+  .foot::before { content: ''; position: absolute; inset: 0 0 auto 0; height: clamp(5rem, 10vw, 9rem); background: linear-gradient(var(--hero-lo), var(--ink)); }
+  .foot > :global(*) { position: relative; }
+  .top { display: grid; grid-template-columns: auto 1fr; gap: clamp(2rem, 6vw, 7rem); align-items: end; padding-bottom: clamp(2.5rem, 5vw, 4.5rem); }
+  .see { font-size: clamp(2.8rem, 7vw, 7rem); margin: 0; }
+  .see .tone { color: #8a8a8a; }
+  .cols { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 2rem; align-items: start; }
+  .about { max-width: 28ch; line-height: 1.45; font-size: 1rem; color: #d6d6d6; }
+  .cols nav { display: grid; gap: 0.4rem; font-size: 0.95rem; font-weight: 600; }
+  .cols .h4 { font-size: 0.75rem; color: #9a9a9a; margin-bottom: 0.4rem; font-weight: 600; }
+  .cols a { overflow-wrap: anywhere; }
+  .cols a:hover { color: #ff7a4d; }
+  .legal { background: var(--ink); color: #bdbdbd; text-align: center; font-size: 0.75rem; padding: 0.9rem var(--gutter); }
+  @media (max-width: 900px) { .row { grid-template-columns: 1fr; } .top { grid-template-columns: 1fr; } .cols { grid-template-columns: 1fr 1fr; } .about { grid-column: 1 / -1; } .big { order: -1; } }
+</style>

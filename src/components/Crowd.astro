@@ -1,0 +1,34 @@
+---
+import { person, cast, ROW_BASE, SPAN } from '../lib/crowd';
+const members = cast();
+const rows = ['back', 'front'] as const;
+const place = (m: { x: number; s?: number }, base: number) => `translate(${m.x.toFixed(1)} ${(base - 106 * (m.s ?? 1)).toFixed(1)}) scale(${(m.s ?? 1).toFixed(3)})`;
+// base position of every walker, read by the walking engine in motion.ts
+const at = (m: { x: number; s?: number }, base: number) => ({ 'data-x': m.x.toFixed(1), 'data-y': (base - 106 * (m.s ?? 1)).toFixed(1), 'data-s': (m.s ?? 1).toFixed(3) });
+const trail = '<g data-trail opacity="0" stroke="#121212" stroke-width="2.2" stroke-linecap="round" fill="none"><path d="M-70 62h-34"/><path d="M-78 84h-46"/><path d="M-70 106h-26"/></g>';
+const VB = `${SPAN.left} 160 ${SPAN.w} 326`;
+---
+<div class="crowd" data-crowd aria-hidden="true">
+  <p class="name-m">SUPRITH</p>
+  <svg viewBox={VB} preserveAspectRatio="xMidYMax slice" focusable="false">
+    <text class="name" x="700" y="332" text-anchor="middle" data-crowd-name>SUPRITH</text>
+    {rows.map((row) => (
+      <g data-row={row}>
+        {members.filter((m) => m.row === row).map((m, i) => (
+          <g data-char data-row-of={row} data-i={i} {...at(m, ROW_BASE[row])} transform={place(m, ROW_BASE[row])}>
+            <g data-lean><Fragment set:html={person(m.spec, 101 + i * 17 + row.length * 13)} /></g><Fragment set:html={trail} />
+          </g>
+        ))}
+      </g>
+    ))}
+  </svg>
+</div>
+<style>
+  .crowd { background: #fff; height: clamp(290px, 35vw, 540px); overflow: hidden; position: relative; }
+  .name-m { display: none; position: absolute; left: 0; right: 0; top: 5%; margin: 0; text-align: center; font-weight: 800; letter-spacing: -0.06em; font-size: 22.5vw; line-height: 1; color: #ececec; user-select: none; }
+  @media (max-width: 700px) { .name-m { display: block; } .name { display: none; } }
+  svg { position: relative; width: 100%; height: 100%; display: block; overflow: visible; }
+  .name { font-family: var(--sans); font-weight: 800; font-size: 210px; letter-spacing: -9px; fill: #ececec; user-select: none; }
+  svg :global(path), svg :global(ellipse), svg :global(circle), svg :global(rect) { vector-effect: none; }
+  svg :global(path) { stroke-linecap: round; stroke-linejoin: round; }
+</style>
