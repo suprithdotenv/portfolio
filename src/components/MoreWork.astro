@@ -1,5 +1,5 @@
 ---
-import { more, archive, roleLabel } from '../data/site';
+import { more, roleLabel } from '../data/site';
 ---
 <section class="more" id="more-work" aria-labelledby="more-h">
   <div class="wrap">
@@ -27,20 +27,6 @@ import { more, archive, roleLabel } from '../data/site';
         </li>
       ))}
     </ul>
-
-    <h3 class="sub" data-reveal>Also on GitHub</h3>
-    <ul class="arch">
-      {archive.map((a) => (
-        <li data-reveal>
-          <div><b>{a.name}</b><span class="tag">{a.tag}</span></div>
-          <p>{a.what}</p>
-          <p class="lk">
-            {a.href && <a class="link-u" href={a.href} rel="noopener" target="_blank">Live<span class="sr-only"> {a.name} (opens in a new tab)</span> ↗</a>}
-            <a class="link-u" href={a.repo} rel="noopener" target="_blank">Source<span class="sr-only"> for {a.name} (opens in a new tab)</span> ↗</a>
-          </p>
-        </li>
-      ))}
-    </ul>
   </div>
 </section>
 <style>
@@ -60,12 +46,4 @@ import { more, archive, roleLabel } from '../data/site';
   .act { display: flex; flex-wrap: wrap; gap: 0.6rem 1.2rem; align-items: center; margin-top: 0.4rem; font-size: 0.85rem; }
   .deep { display: inline-flex; gap: 0.6rem; align-items: center; padding: 0.6rem 0.9rem; border-radius: 6px; background: var(--ink); color: #fff; font-weight: 650; font-size: 0.85rem; transition: background 0.3s var(--ease); }
   .deep:hover { background: var(--accent-ui); }
-  .sub { margin: clamp(2.5rem, 5vw, 4.5rem) 0 1rem; font-size: 0.8rem; font-weight: 650; text-transform: uppercase; letter-spacing: 0.04em; color: var(--tone); }
-  .arch { display: grid; }
-  .arch li { display: grid; grid-template-columns: minmax(12rem, 0.5fr) 1fr auto; gap: 1rem 2rem; align-items: baseline; padding: 1rem 0; border-top: 1px solid var(--rule); }
-  .arch li > div { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: baseline; }
-  .arch b { font-size: 1.05rem; letter-spacing: -0.02em; }
-  .arch p { font-size: 0.92rem; line-height: 1.45; max-width: 60ch; }
-  .lk { display: flex; gap: 1rem; font-size: 0.85rem; }
-  @media (max-width: 760px) { .arch li { grid-template-columns: 1fr; gap: 0.4rem; } }
 </style>

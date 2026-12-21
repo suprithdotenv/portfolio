@@ -10,7 +10,7 @@ const total = skillGroups.reduce((n, g) => n + g.skills.length, 0);
         <p class="chip" data-reveal>Technical skills</p>
         <h2 class="h2" data-words>Engineering<br /><span class="tone">capabilities.</span></h2>
       </div>
-      <p class="lead" data-reveal>{total} technologies, six areas. Only what my repositories can prove. Hover or focus a skill to see where it shows up.</p>
+      <p class="lead" data-reveal>{total} technologies, {skillGroups.length} areas. Only what my repositories can prove. Hover or focus a skill to see where it shows up.</p>
     </div>
 
     <div class="grid">

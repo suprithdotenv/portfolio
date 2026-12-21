@@ -90,7 +90,6 @@ const contactMd: Row[] = [
   { html: '' },
   { html: `<i class="p">-</i> <i class="v">Email</i>  ${link(`mailto:${person.email}`, person.email, false)}` },
   { html: `<i class="p">-</i> <i class="v">GitHub</i>  ${link(person.github, `github.com/${person.githubHandle}`)}` },
-  { html: `<i class="p">-</i> <i class="v">Team</i>  ${link('https://github.com/ASTRA-BMSIT', 'github.com/ASTRA-BMSIT')}` },
 ];
 type F = { id: string; name: string; dir: string; lang: string; rows: Row[]; open: boolean; kind: 'src' | 'md' };
 const files: F[] = [

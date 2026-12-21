@@ -84,9 +84,9 @@ const catalogue: Project[] = [
     year: '2026',
     badge: 'Where my backend journey began',
     chapter: 'First steps',
-    when: 'Repository activity 20 Aug to 4 Sep 2026 · 12 commits',
+    when: 'Repository activity 20 Aug to 4 Sep 2026',
     role: 'solo',
-    roleLine: 'Solo, tutorial-guided learning project. All 12 commits are from my accounts.',
+    roleLine: 'Solo, tutorial-guided learning project.',
     visual: 'shots',
     shots: [
       { file: 'yapp-live.png', alt: 'Yapp sign-in screen, from the live deployment' },
@@ -164,7 +164,7 @@ const catalogue: Project[] = [
         'Per-user destinations (/user/queue) are what keep a message from reaching anyone but its recipient.',
         'Two ordered Spring Security filter chains, one for /ws and one for the REST API, stop neither from shadowing the other.',
       ],
-      mine: 'My first hands-on backend project. I started from tutorials and learned by implementing and experimenting. All 12 commits are from my accounts, but I did not design this architecture independently, and the repository does not record which parts follow the tutorials.',
+      mine: 'My first hands-on backend project. I started from tutorials and learned by implementing and experimenting. I did not design this architecture independently, and the repository does not record which parts follow the tutorials.',
     },
   },
 
@@ -266,9 +266,9 @@ const catalogue: Project[] = [
     headline: 'An answer you can check.|Page by page.',
     year: '2026',
     chapter: 'Document intelligence',
-    when: 'Repository activity 29 Sep to 24 Nov 2026 · 16 commits',
+    when: 'Repository activity 29 Sep to 24 Nov 2026',
     role: 'solo',
-    roleLine: 'Solo project. All 16 commits are from my accounts.',
+    roleLine: 'Solo project.',
     visual: 'diagram',
     simple: {
       problem: 'Technical PDFs are long, often scanned, and hard to search. Asking an AI is fast, but you can’t tell whether it made the answer up.',
@@ -426,7 +426,7 @@ const catalogue: Project[] = [
         'A tuned filter baseline (IMM-EKF) gives a measuring stick for any learned predictor, so a neural model has to beat something real.',
         'With no guidance after launch, interception quality depends almost entirely on prediction quality, which is why the simulator is built around it.',
       ],
-      mine: 'I’m on the ASTRA technical team that builds Chronus. In ASTRA’s research pipeline repository I wrote the IMM-EKF prediction baseline (706 lines plus 703 lines of tests, merged as PR #11).',
+      mine: 'In ASTRA’s research pipeline repository I wrote the IMM-EKF prediction baseline (706 lines plus 703 lines of tests, merged as PR #11).',
       mineNote: 'The simulator described above lives in a teammate’s repository, so I don’t claim any of it as my own.',
     },
   },
@@ -440,7 +440,7 @@ const catalogue: Project[] = [
     year: '2026',
     badge: 'Team project',
     chapter: 'Building beyond tutorials',
-    when: 'Repository activity 27 Oct to 23 Nov 2026 · 25 commits',
+    when: 'Repository activity 27 Oct to 23 Nov 2026',
     role: 'team',
     roleLine: 'Team of three. I set up the repository and built the backend platform.',
     visual: 'diagram',
@@ -535,9 +535,9 @@ const catalogue: Project[] = [
     year: '2026',
     badge: 'Prototype · signs pending ISL review',
     chapter: 'Engineering for accessibility',
-    when: 'Repository activity 2 to 3 Nov 2026 · 7 commits',
+    when: 'Repository activity 2 to 3 Nov 2026',
     role: 'solo',
-    roleLine: 'Solo prototype. All 7 commits are from my accounts.',
+    roleLine: 'Solo prototype.',
     visual: 'shots',
     shots: [
       { file: 'room-signing.png', alt: 'Four frames of the 3D avatar mid-sign, from the live Accessible Interview Room' },
@@ -612,7 +612,7 @@ const catalogue: Project[] = [
         'Callbacks in an effect’s dependency list rebuilt the WebGL context on every state change. Loading the model once and using ref-bound callbacks removed the lag.',
         'Speech recognition emits fragments. Deciding when a sentence is finished (punctuation or an 850 ms pause) is a design decision, not a detail.',
       ],
-      mine: 'All 7 commits are from my accounts (2 and 3 November 2026). The sign mappings are mine to document but have not been validated by an ISL signer, so this is not a validated ISL translation system.',
+      mine: 'The sign mappings are mine to document but have not been validated by an ISL signer, so this is not a validated ISL translation system.',
       mineNote: 'The avatar model is Adobe Mixamo’s Y Bot; redistribution permission has not been established, so it is not bundled here.',
     },
   },
@@ -627,7 +627,7 @@ const catalogue: Project[] = [
     year: '2026',
     badge: 'Team project',
     chapter: 'Observability and AI',
-    when: 'Repository activity 6 to 13 Dec 2026 · 85 commits',
+    when: 'Repository activity 6 to 13 Dec 2026',
     role: 'team',
     roleLine: 'A team project.',
     visual: 'shots',
@@ -727,7 +727,7 @@ const catalogue: Project[] = [
     year: '2026',
     badge: 'Hackathon prototype',
     chapter: 'Geospatial and community data',
-    when: 'Repository activity 15 Dec 2026 · 39 commits',
+    when: 'Repository activity 15 Dec 2026',
     role: 'solo',
     roleLine: 'Solo project. I built it myself.',
     visual: 'shots',
@@ -822,9 +822,9 @@ const catalogue: Project[] = [
     headline: 'Automation with a brake.|Nothing sends unreviewed.',
     year: '2026',
     chapter: 'Full-stack with guardrails',
-    when: 'Repository activity 11 to 12 Dec 2026 · 9 commits',
+    when: 'Repository activity 11 to 12 Dec 2026',
     role: 'solo',
-    roleLine: 'Solo project. All 9 commits are from my accounts.',
+    roleLine: 'Solo project.',
     visual: 'shots',
     shots: [
       { file: 'outreach-queue.png', alt: 'The review queue in Outreach Studio (shown under its product name, Reachwise): four template email drafts waiting for review, and one opened with its recipient, subject, body and an automated “Safety pass” result.' },
@@ -910,7 +910,7 @@ const catalogue: Project[] = [
         'Designing for the constraint of a serverless host (a once-a-day cron, short functions) rather than pretending it away.',
         'Writing the limitations down early. The README lists what is not covered, which also shows what to test next.',
       ],
-      mine: 'Sole author. All 9 commits are from my accounts, covering the API, the database schema and migration, the frontend, the safety and sequencing logic, the tests and the Vercel deployment.',
+      mine: 'Sole author, covering the API, the database schema and migration, the frontend, the safety and sequencing logic, the tests and the Vercel deployment.',
     },
   },
 
@@ -950,16 +950,13 @@ export const skillGroups: SkillGroup[] = [
     skills: [
       { name: 'Java', evidence: 'Yapp backend (59 Java classes) and VoyageIQ version 1', projects: ['yapp', 'voyageiq'] },
       { name: 'Python', evidence: 'FastAPI backends for NexAbility, Retrieva, VoyageIQ, ORBIT and MalleHaadi', projects: ['voyageiq', 'nexability', 'retrieva', 'orbit', 'mallehaadi'] },
-      { name: 'JavaScript', evidence: 'React clients (Yapp, NexAbility) and the Express + vanilla JS app Outreach Studio', projects: ['yapp', 'nexability', 'outreach-studio'] },
-      { name: 'TypeScript', evidence: 'VoyageIQ dashboard, Accessible Interview Room, ORBIT’s Next.js UI, MalleHaadi’s React app', projects: ['voyageiq', 'interview-room', 'orbit', 'mallehaadi'] },
-      { name: 'SQL', evidence: 'PostgreSQL and pgvector queries, JPA and SQLAlchemy models, Supabase schema with RLS policies', projects: ['nexability', 'retrieva', 'yapp', 'orbit', 'mallehaadi', 'outreach-studio'] },
-      { name: 'C++', evidence: 'Data-structure solutions in TUF-Solutions', projects: [] },
+      { name: 'C++', evidence: 'Data-structure and algorithm practice', projects: [] },
     ],
   },
   {
     id: 'backend', title: 'Backend engineering', blurb: 'APIs, auth and real-time.',
     skills: [
-      { name: 'FastAPI', evidence: 'NexAbility, Retrieva, VoyageIQ, ORBIT, MalleHaadi and Order-Flow', projects: ['nexability', 'retrieva', 'voyageiq', 'orbit', 'mallehaadi'] },
+      { name: 'FastAPI', evidence: 'NexAbility, Retrieva, VoyageIQ, ORBIT and MalleHaadi', projects: ['nexability', 'retrieva', 'voyageiq', 'orbit', 'mallehaadi'] },
       { name: 'Spring Boot', evidence: 'Yapp, VoyageIQ version 1', projects: ['yapp', 'voyageiq'] },
       { name: 'REST APIs', evidence: 'Every backend above exposes a documented REST surface', projects: ['voyageiq', 'nexability', 'retrieva', 'yapp', 'orbit', 'mallehaadi', 'outreach-studio'] },
       { name: 'WebSockets + STOMP', evidence: 'Yapp: JWT-checked STOMP over SockJS. MalleHaadi: live report and journey updates', projects: ['yapp', 'mallehaadi'] },
@@ -974,8 +971,8 @@ export const skillGroups: SkillGroup[] = [
     skills: [
       { name: 'PostgreSQL', evidence: 'NexAbility (Neon), Retrieva, MalleHaadi (PostGIS), Outreach Studio (Supabase)', projects: ['nexability', 'retrieva', 'mallehaadi', 'outreach-studio'] },
       { name: 'pgvector', evidence: 'Vector similarity in NexAbility and Retrieva', projects: ['nexability', 'retrieva'] },
-      { name: 'SQLAlchemy', evidence: 'NexAbility, Retrieva, Order-Flow', projects: ['nexability', 'retrieva'] },
-      { name: 'Alembic', evidence: 'Migrations in NexAbility, ORBIT and Order-Flow', projects: ['nexability', 'orbit'] },
+      { name: 'SQLAlchemy', evidence: 'NexAbility and Retrieva', projects: ['nexability', 'retrieva'] },
+      { name: 'Alembic', evidence: 'Migrations in NexAbility and ORBIT', projects: ['nexability', 'orbit'] },
       { name: 'JPA', evidence: 'Yapp entities and repositories', projects: ['yapp'] },
       { name: 'Object storage', evidence: 'Supabase (NexAbility), Cloudinary (Yapp)', projects: ['nexability', 'yapp'] },
       { name: 'PostGIS', evidence: 'MalleHaadi: spatial queries, OSM import and vector tiles', projects: ['mallehaadi'] },
@@ -988,7 +985,7 @@ export const skillGroups: SkillGroup[] = [
       { name: 'Git + GitHub', evidence: 'All repositories, with pull-request review', projects: [] },
       { name: 'Docker', evidence: 'Dockerfiles in Yapp, ORBIT and the Accessible Interview Room; Docker Compose in MalleHaadi', projects: ['yapp', 'interview-room', 'orbit', 'mallehaadi'] },
       { name: 'GitHub Actions', evidence: 'Backend CI in NexAbility and the Interview Room', projects: ['nexability', 'interview-room'] },
-      { name: 'pytest', evidence: 'Test suites in VoyageIQ, NexAbility, ORBIT, MalleHaadi, Order-Flow and Astra Chronus', projects: ['voyageiq', 'nexability', 'astra-chronus', 'orbit', 'mallehaadi'] },
+      { name: 'pytest', evidence: 'Test suites in VoyageIQ, NexAbility, ORBIT, MalleHaadi and Astra Chronus', projects: ['voyageiq', 'nexability', 'astra-chronus', 'orbit', 'mallehaadi'] },
       { name: 'Vercel + Render', evidence: 'Yapp and Outreach Studio on Vercel; Interview Room on Render', projects: ['yapp', 'interview-room', 'outreach-studio'] },
       { name: 'Kubernetes + Prometheus + Loki + Jaeger', evidence: 'ORBIT: kind cluster, observability manifests, a read-only proxy and least-privilege RBAC', projects: ['orbit'] },
       { name: 'Playwright', evidence: 'End-to-end suites in ORBIT and MalleHaadi', projects: ['orbit', 'mallehaadi'] },
@@ -1011,39 +1008,13 @@ export const skillGroups: SkillGroup[] = [
       { name: 'Geospatial routing', evidence: 'VoyageIQ’s ocean graph and MalleHaadi’s GraphHopper walking routes', projects: ['voyageiq', 'mallehaadi'] },
     ],
   },
-  {
-    id: 'frontend', title: 'Frontend & interaction', blurb: 'What people actually touch.',
-    skills: [
-      { name: 'React', evidence: 'Several frontends, including NexAbility, Yapp, ORBIT’s Next.js UI, MalleHaadi and the VoyageIQ dashboard', projects: ['nexability', 'yapp', 'voyageiq', 'interview-room', 'orbit', 'mallehaadi'] },
-      { name: 'Tailwind CSS', evidence: 'Interview Room, VoyageIQ dashboard, MalleHaadi, ORBIT', projects: ['voyageiq', 'interview-room', 'mallehaadi', 'orbit'] },
-      { name: 'Three.js / R3F', evidence: 'The Interview Room’s signing avatar', projects: ['interview-room'] },
-      { name: 'GSAP + Framer Motion', evidence: 'MalleHaadi’s frontend; GSAP runs this portfolio', projects: ['mallehaadi'] },
-      { name: 'WebRTC + Web Speech', evidence: 'Accessible Interview Room: live captions and call', projects: ['interview-room'] },
-      { name: 'Leaflet', evidence: 'VoyageIQ map dashboard', projects: ['voyageiq'] },
-      { name: 'Astro + Vite', evidence: 'Vite in the React apps; Astro builds this site', projects: [] },
-      { name: 'Next.js', evidence: 'ORBIT web UI (Next.js 16, React 19)', projects: ['orbit'] },
-      { name: 'MapLibre GL', evidence: 'MalleHaadi map, 3D view and vector tiles', projects: ['mallehaadi'] },
-      { name: 'Vanilla JS (no build step)', evidence: 'Outreach Studio SPA with a hash router and a strict CSP', projects: ['outreach-studio'] },
-    ],
-  },
 ];
 
 /* ------------------------------------------------------------- ARCHIVE */
-export const archive = [
-  { name: 'Order-Flow', what: 'Food-ordering backend with FastAPI, SQLAlchemy and Alembic migrations. One commit so far.', tag: 'In progress', repo: 'https://github.com/suprithdotenv/Order-Flow' },
-  { name: 'DSA practice', what: 'Data-structure and algorithm solutions in C++ and Python, auto-synced from TUF+.', tag: 'Ongoing', repo: 'https://github.com/suprithdotenv/TUF-Solutions' },
-];
 
 /* --------------------------------------------------------- INVOLVEMENT */
 type Involvement = { title: string; org: string; body: string; meta: [string, string]; href?: string; open?: Project['id'] };
 export const involvement: Involvement[] = [
-  {
-    title: 'ASTRA, BMSIT&M',
-    org: 'Technical team',
-    body: 'Armed Squad for Tactical Readiness and Awareness: a student-led defence-technology club building hands-on prototypes, with an eye on the ethics of military technology. I contribute to the Chronus work.',
-    meta: ['Club', 'Est. Sep 2025'],
-    href: 'https://github.com/ASTRA-BMSIT',
-  },
   {
     title: 'Coding Club, BMSIT&M',
     org: 'Technical team',
@@ -1055,8 +1026,7 @@ export const involvement: Involvement[] = [
 
 /** Technologies used across the featured projects, grouped by what they are. Every item appears in a project's stack. */
 export const tickerGroups: { label: string; items: string[] }[] = [
-  { label: 'Languages', items: ['Java', 'Python', 'TypeScript', 'JavaScript'] },
+  { label: 'Languages', items: ['Java', 'Python', 'C++'] },
   { label: 'Backend and data', items: ['FastAPI', 'Spring Boot', 'Express', 'PostgreSQL', 'PostGIS', 'Supabase', 'WebSockets', 'Docker'] },
-  { label: 'Frontend', items: ['React', 'Next.js', 'MapLibre', 'Three.js'] },
   { label: 'Methods', items: ['Dijkstra', 'RAG', 'Anomaly detection', 'Kalman filters'] },
 ];
