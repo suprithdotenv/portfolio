@@ -171,7 +171,6 @@ const catalogue: Project[] = [
     year: '2026',
     chapter: 'Geospatial engineering',
     when: 'First repository 4 Sep 2026 · engine republished 23 Nov 2026',
-    role: 'solo',
     visual: 'map',
     simple: {
       problem: 'A ship can’t sail in a straight line. Continents, canals and narrow straits are in the way.',
