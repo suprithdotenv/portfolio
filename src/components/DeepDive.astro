@@ -26,7 +26,7 @@ const chapters = [['over', 'Overview'], ['arch', 'Architecture'], ['flow', 'Work
           <p class="note">{pos.group === 'featured' ? `${pos.n} / ${pos.of}` : `More work ${pos.n} / ${pos.of}`} · {p.year}{p.badge ? ` · ${p.badge}` : ''}</p>
           <h2 class="dd-title display" id={`dd-t-${p.id}`}>{p.name}</h2>
           <p class="dd-sub h3">{l1} <span class="tone">{l2}</span></p>
-          <p class="dd-role"><span class:list={['role', `role-${p.role}`]}>{roleLabel[p.role]}</span></p>
+          {p.role && <p class="dd-role"><span class:list={['role', `role-${p.role}`]}>{roleLabel[p.role]}</span></p>}
           <p class="dd-lede">{p.simple.does}</p>
           <p class="dd-links">{p.links.map((l) => <a class="link-u" href={l.href} rel="noopener" target="_blank">{l.label}<span class="sr-only"> (opens in a new tab)</span> ↗</a>)}</p>
         </header>

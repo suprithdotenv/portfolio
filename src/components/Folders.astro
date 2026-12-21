@@ -65,7 +65,7 @@ const sty = (id: string) => `--paper:${skin[id].paper};--back:${skin[id].back};-
                 <p class="hd">{part(p.headline, 0)} <span>{part(p.headline, 1)}</span></p>
                 <p class="when">{p.when}</p>
                 <p class="tags">
-                  <span class="tg role">{roleLabel[p.role]}</span>
+                  {p.role && <span class="tg role">{roleLabel[p.role]}</span>}
                   {p.badge && <span class="tg">{p.badge}</span>}
                 </p>
               </article>

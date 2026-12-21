@@ -44,7 +44,7 @@ export type Project = {
   badge?: string;
   chapter: string; // the folder's tab
   when: string; // repository evidence for the dates, never project inception
-  role: Role;
+  role?: Role; // optional: shown as a small label when set
   /** 'map' is drawn from the project's own data; 'diagram' is a schematic built from the code's parameters;
    *  'shots' are real screenshots listed in `shots`. */
   visual: 'map' | 'diagram' | 'shots';
@@ -616,7 +616,6 @@ const catalogue: Project[] = [
     badge: 'Hackathon prototype',
     chapter: 'Geospatial and community data',
     when: 'Repository activity 15 Dec 2026',
-    role: 'solo',
     visual: 'shots',
     shots: [
       { file: 'mallehaadi-route.jpg', alt: 'The route assessment view: a recommended walking route from KR Market to Cubbon Park in Bengaluru passing the KR Circle underpass, with the reasons and the evidence limits written out beside a 3D map.' },

@@ -13,7 +13,7 @@ import { more, roleLabel } from '../data/site';
       {more.map((p) => (
         <li class="card item" data-reveal>
           <div class="top">
-            <span class:list={['role', `role-${p.role}`]}>{roleLabel[p.role]}</span>
+            {p.role && <span class:list={['role', `role-${p.role}`]}>{roleLabel[p.role]}</span>}
             <span class="yr mono">{p.year}</span>
           </div>
           <h3>{p.name}</h3>
