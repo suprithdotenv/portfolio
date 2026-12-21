@@ -161,7 +161,7 @@ const chapters = [['over', 'Overview'], ['arch', 'Architecture'], ['flow', 'Work
   .dd-close { justify-self: end; }
   .dd-scroll { position: absolute; inset: 0; overflow-y: auto; overscroll-behavior: contain; padding-top: 4.1rem; scroll-behavior: smooth; }
   .dd-hero { padding-block: clamp(3rem, 7vw, 6rem) 2rem; display: grid; gap: 1.2rem; }
-  .dd-title { font-size: clamp(3.4rem, 12.5vw, 13rem); line-height: 0.84; }
+  .dd-title { font-size: clamp(2.6rem, 12.5vw, 13rem); overflow-wrap: anywhere; line-height: 0.84; }
   .dd-sub { max-width: 22ch; }
   .dd-lede { font-size: clamp(1.1rem, 1.7vw, 1.6rem); line-height: 1.4; max-width: 46ch; letter-spacing: -0.015em; }
   .dd-role { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.5rem 0.8rem; font-size: 0.95rem; line-height: 1.45; max-width: 60ch; }
@@ -184,6 +184,7 @@ const chapters = [['over', 'Overview'], ['arch', 'Architecture'], ['flow', 'Work
   .vqv .note, .shot .note { padding: 0.7rem 0.3rem 0.3rem; }
   .sim-tag { position: absolute; left: 0.9rem; top: 0.8rem; font-size: 0.75rem; font-weight: 700; color: #fff; background: rgb(255 255 255 / 0.14); padding: 0.3rem 0.6rem; border-radius: 3px; }
 
+  .dd-sec li, .dd-sec p, .dd-sec dd { overflow-wrap: anywhere; }
   .dd-sec { padding-block: clamp(2.5rem, 5vw, 4.5rem); border-top: 1px solid var(--rule); display: grid; gap: 1.8rem; }
   .dd-sec .h3 { font-size: clamp(1.6rem, 3.4vw, 3.2rem); }
 
@@ -219,7 +220,7 @@ const chapters = [['over', 'Overview'], ['arch', 'Architecture'], ['flow', 'Work
   .stack { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 0.6rem; margin-top: 1rem; }
   .stack li { padding: 0.9rem; display: grid; gap: 0.15rem; }
   .stack span { font-size: 0.75rem; color: var(--tone); }
-  .status { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.8rem; }
+  .status { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.8rem; }
   .status > div { background: var(--surface); border-radius: var(--radius); padding: 1.2rem; }
   .status h4 { font-size: 0.8rem; margin-bottom: 0.7rem; color: var(--tone); }
   .status li { padding: 0.45rem 0; border-top: 1px solid var(--rule); font-size: 0.92rem; }
@@ -246,9 +247,23 @@ const chapters = [['over', 'Overview'], ['arch', 'Architecture'], ['flow', 'Work
   .next:hover { color: var(--accent); } .next:hover i { transform: translateX(1rem); }
 
   @media (max-width: 900px) {
-    .dd-bar { grid-template-columns: 1fr auto; } .dd-chap { display: none; }
-    .table div, .team div { grid-template-columns: 1fr; gap: 0.3rem; }
-    .over-grid { grid-template-columns: 1fr; }
-    .status { grid-template-columns: 1fr; }
+    /* phones and tablets: the bar becomes two rows, name and close above a sideways-scrolling chapter strip */
+    .dd-bar { height: auto; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'name close' 'chap chap'; gap: 0 0.8rem; padding-block: 0.5rem 0; }
+    .dd-name { grid-area: name; } .dd-close { grid-area: close; }
+    .dd-chap { grid-area: chap; gap: 0.4rem; padding: 0.45rem var(--gutter) 0.65rem; margin-inline: calc(var(--gutter) * -1); overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; scroll-snap-type: x proximity; }
+    .dd-chap::-webkit-scrollbar { display: none; }
+    .dd-chap a { flex: none; display: inline-flex; align-items: center; min-height: 2.6rem; padding: 0 0.95rem; font-size: 0.85rem; border: 1px solid var(--rule); border-radius: 99px; background: #fff; scroll-snap-align: center; }
+    .dd-chap a.on { background: var(--ink); border-color: var(--ink); color: #fff; }
+    .dd-scroll { padding-top: 7.4rem; }
+  }
+  /* landscape phones are short: keep the bar to one row */
+  @media (max-width: 900px) and (max-height: 500px) {
+    .dd-bar { height: 4.1rem; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: 'name chap close'; padding-block: 0; align-items: center; }
+    .dd-name .chip { white-space: nowrap; }
+    .dd-chap { padding-block: 0.3rem; margin-inline: 0; padding-inline: 0; }
+    .dd-scroll { padding-top: 4.1rem; }
+    .table div, .team div { grid-template-columns: minmax(0, 1fr); gap: 0.3rem; }
+    .over-grid { grid-template-columns: minmax(0, 1fr); }
+    .status { grid-template-columns: minmax(0, 1fr); }
   }
 </style>

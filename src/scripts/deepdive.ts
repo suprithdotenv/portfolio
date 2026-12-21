@@ -53,10 +53,11 @@ export function initDeepDive({ gsap, getLenis, reduce }: Opts) {
   function wireChapters(dlg: HTMLDialogElement) {
     const scroller = dlg.querySelector<HTMLElement>('[data-dd-scroll]')!;
     const links = $$<HTMLAnchorElement>('[data-chap]', dlg);
+    const bar = dlg.querySelector<HTMLElement>('.dd-bar')!, strip = dlg.querySelector<HTMLElement>('.dd-chap')!;
     links.forEach((a) => a.addEventListener('click', (e) => {
       e.preventDefault();
       const el = document.getElementById(a.getAttribute('href')!.slice(1));
-      if (el) scroller.scrollTo({ top: el.offsetTop - 70, behavior: reduce ? 'auto' : 'smooth' });
+      if (el) scroller.scrollTo({ top: el.offsetTop - bar.offsetHeight - 6, behavior: reduce ? 'auto' : 'smooth' });
     }));
     let ticking = false;
     scroller.addEventListener('scroll', () => {
@@ -65,8 +66,11 @@ export function initDeepDive({ gsap, getLenis, reduce }: Opts) {
       requestAnimationFrame(() => {
         ticking = false;
         let on = -1;
-        links.forEach((a, i) => { const el = document.getElementById(a.getAttribute('href')!.slice(1)); if (el && el.offsetTop - 140 <= scroller.scrollTop) on = i; });
+        links.forEach((a, i) => { const el = document.getElementById(a.getAttribute('href')!.slice(1)); if (el && el.offsetTop - bar.offsetHeight - 80 <= scroller.scrollTop) on = i; });
         links.forEach((a, i) => a.classList.toggle('on', i === on));
+        // on phones the chapter strip scrolls sideways: keep the current chapter in view
+        const cur = links[on];
+        if (cur && strip.scrollWidth > strip.clientWidth) strip.scrollTo({ left: cur.offsetLeft - (strip.clientWidth - cur.offsetWidth) / 2, behavior: reduce ? 'auto' : 'smooth' });
       });
     }, { passive: true });
   }

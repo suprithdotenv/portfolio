@@ -142,6 +142,13 @@ const sty = (id: string) => `--paper:${skin[id].paper};--back:${skin[id].back};-
   .fd-btn:hover .fd-front, .fd-btn:focus-visible .fd-front { transform: rotateX(-13deg); }
   .fd-btn:hover .fd-open, .fd-btn:focus-visible .fd-open { opacity: 1; transform: none; }
 
+  /* touch has no hover: the open prompt is always visible and a press lifts the folder */
+  @media (hover: none), (max-width: 899px) {
+    .fd-open { opacity: 1; transform: none; font-size: 0.8rem; padding: 0.45rem 0.9rem; }
+    .fd-btn:active .fd-peek { transform: translateY(-9%) rotate(-1.6deg); }
+    .fd-btn:active .fd-front { transform: translateY(-4px); }
+  }
+
   /* small screens: a cascade of overlapping folders, each showing its tab and name */
   @media (max-width: 899px) {
     .desk { height: auto; display: grid; gap: 0; perspective: none; padding-top: 2rem; }
