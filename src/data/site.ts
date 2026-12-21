@@ -620,10 +620,118 @@ const catalogue: Project[] = [
   },
 
 
+  /* --------------------------------------------------------------- ORBIT */
+  {
+    id: 'orbit',
+    name: 'ORBIT',
+    caption: 'Incident investigation',
+    headline: 'The AI proposes.|The evidence decides.',
+    year: '2026',
+    badge: 'CodeRed’26 hackathon project',
+    chapter: 'Observability and AI',
+    when: 'Repository activity 6 to 13 Dec 2026 · 85 commits',
+    role: 'team',
+    roleLine: 'Team of four. 69 of the 85 commits are from my accounts; teammates built the Gemini hardening, observability and hosting pieces listed below.',
+    visual: 'shots',
+    shots: [
+      { file: 'orbit-command-center.png', alt: 'The Command Center page: an active critical incident where Payment is failing and one other service is affected, above a service dependency map.' },
+      { file: 'orbit-incident.png', alt: 'An incident page for a failing cart service, with a five-stage progress line, grouped alerts and the rule that fired for each.' },
+    ],
+    simple: {
+      problem: 'When one microservice fails, an engineer has to dig through metrics, logs, traces and cluster events to find out why. An AI can summarise that quickly, but it can also state a cause the data never showed.',
+      does: 'ORBIT watches a demo shop (Google’s Online Boutique on a local Kubernetes cluster), turns anomalies into incidents, gathers redacted evidence, lets an AI model propose root causes, and checks each claim against the stored evidence. An engineer makes the decisions.',
+    },
+    note: 'Screenshots of the running dashboard, taken from the repository’s verification folder on 7 and 8 December 2026. The interface was named TRACE then and was renamed ORBIT later.',
+    links: [{ label: 'ORBIT on GitHub', href: 'https://github.com/suprithdotenv/microservices-root-cause-analysis' }],
+    deep: {
+      kicker: 'Observability · anomaly detection · evidence-checked AI',
+      motivation:
+        'ORBIT answers a cloud incident investigation problem statement from CodeRed’26 (Niveus PS-02). The question it keeps returning to: how can a language model propose root causes without being allowed to invent evidence? Its answer is to give every piece of evidence a stable ID, and to check every claim against those records in plain code, with no model involved.',
+      flowTitle: 'Follow one incident',
+      flow: [
+        { id: 'observe', label: 'Observe', sub: 'OTel · Prometheus · Loki · Jaeger', detail: 'OpenTelemetry collects traces, pod logs and Kubernetes events. Prometheus holds metrics (including span-derived ones), Loki holds logs and events, Jaeger holds traces, and kube-state-metrics reports pod state.' },
+        { id: 'detect', label: 'Detect', sub: 'MAD + EWMA · 30 s', detail: 'A worker polls Prometheus every 30 seconds. Robust statistics (MAD z-score with an EWMA trend check, three consecutive abnormal checks) plus a few immediate rules raise anomaly events. These are plain statistics, not a trained model.' },
+        { id: 'group', label: 'Group', sub: 'call-graph aware', detail: 'An alert joins an incident only if that incident is still active and the alerting service is the incident’s own service or a direct caller or callee of it, per the topology file. Unrelated faults stay separate incidents.' },
+        { id: 'evidence', label: 'Gather evidence', sub: 'EV-001, EV-002 …', detail: 'For each incident the evidence engine collects metrics, logs, traces and cluster events for every affected service. Each record gets a stable ID per incident and is redacted before it is stored. Refreshes add records and never renumber existing ones.' },
+        { id: 'investigate', label: 'Investigate', sub: 'Gemini · up to 3 rounds', detail: 'An optional Gemini model proposes hypotheses and can ask for more evidence through a validated request vocabulary, within a token budget. Without an API key the investigation is reported as unavailable, with no invented hypotheses.' },
+        { id: 'verify', label: 'Verify', sub: 'deterministic, no model', detail: 'Each claim is checked: the cited evidence IDs exist, a quoted string appears in the record, numbers match, timestamps fit the incident window, and the evidence supports the statement. Outcomes are VERIFIED, CONTRADICTED, NEEDS_MORE_EVIDENCE or UNVERIFIABLE.' },
+        { id: 'decide', label: 'Decide', sub: 'engineer in the loop', detail: 'The engineer confirms, corrects or rejects a hypothesis and approves, rejects or defers a remediation. Approval is recorded. ORBIT does not run the fix.' },
+        { id: 'recover', label: 'Recover', sub: 'verified from telemetry', detail: 'After the engineer applies a change, recovery is verified from live telemetry (three consecutive healthy checks), never assumed.' },
+      ],
+      workflowTitle: 'From a failing service to a checked answer',
+      workflow: [
+        'A fault is injected (or simply happens) in one of the twelve Online Boutique services. Metrics, logs, traces and events keep flowing into the observability stack.',
+        'The worker scores each metric against its own history. A rule or a sustained statistical deviation raises an alert.',
+        'The incident manager groups alerts that follow the call graph into one incident, so a failing payment service and its callers become one story.',
+        'The evidence engine collects redacted records and labels each with an ID such as EV-007, together with the state of each source (OK, EMPTY, ERROR or SAMPLED).',
+        'The engineer starts an investigation. Gemini proposes hypotheses that cite evidence IDs, and may request more evidence.',
+        'The verifier checks every claim against the stored records. The engineer reads the checked result, decides, and applies any fix outside ORBIT. Recovery is then confirmed from telemetry.',
+      ],
+      algorithms: [
+        { k: 'Robust anomaly detection', v: 'z = 0.6745 × (x − median) ÷ MAD, flagged above 3.5 and confirmed by an EWMA trend, after three consecutive checks. The three checks are scored against the same earlier baseline, so a restarted worker reaches the same answer as one that ran continuously. Extreme sustained deviations (z ≥ 20 and at least 5× the median) confirm in two checks.' },
+        { k: 'Critical rules with noise guards', v: 'Error rate of at least 20% fires immediately, but only with real traffic (0.05 requests/s) and at least three failed calls in the last minute, because one failure out of three calls is “33%”. Memory at 95% and three restarts in five minutes also fire. Statistical memory alerts need an absolute floor of 80%.' },
+        { k: 'Claim verification', v: 'Five checks per claim: IDs exist, quote matches, numbers match, timestamps fit the window, evidence supports the statement. A genuine record does not prove a cause, so a causal claim is never marked VERIFIED. The best it can reach is a supported hypothesis: at least two independent sources and nothing contradicting.' },
+      ],
+      decisions: [
+        { k: 'Stable evidence IDs shared with the model', v: 'The same EV-nnn strings are what Gemini cites and what the verifier looks up, so a citation is mechanically checkable. IDs never change once issued.' },
+        { k: 'Read-only by default', v: 'Evidence adapters send GET requests only, through a proxy that rejects anything else. Remediation commands pass an allow-list gate (scale, rollout restart or undo, set resources or env on one known deployment) and are shown, not run. Execution is off unless explicitly enabled.' },
+        { k: 'Explicit source states', v: 'Every retrieval reports OK, EMPTY, ERROR or SAMPLED. A source that failed is never reported as “nothing found”.' },
+        { k: 'Redaction twice', v: 'Payment-card data is redacted in the log collector before it reaches Loki, and again in the backend before evidence is stored or sent to a model.' },
+        { k: 'Grouping follows failure propagation', v: 'Alerts group along direct caller and callee links, and a service’s own incident wins over a neighbour match, so unrelated faults are not merged.' },
+      ],
+      challenges: [
+        { k: 'False alarms at low traffic', v: 'A rate means little on a handful of calls. The error-rate rule needs a traffic floor and a minimum number of failed calls, and statistical alerts on rate metrics need real traffic.' },
+        { k: 'Faults that are over before three checks', v: 'A fault 200× the normal latency can be rolled back before three 30-second checks pass. The fast-confirmation rule covers extreme, sustained deviations only; ordinary drift keeps the three-check rule.' },
+        { k: 'Pod replacement between scrapes', v: 'A replacement pod can turn Ready between two 15-second scrapes, so a pod failure is detected from either a failed readiness check or a pod younger than two minutes.' },
+        { k: 'Incomplete tracing', v: 'Only 7 of the 10 application services emit traces, so some dependency edges are inferred rather than observed. The UI marks declared-but-never-seen edges differently.' },
+      ],
+      build: [
+        { k: 'Backend', v: 'FastAPI with SQLAlchemy and Alembic migrations, a 30-second monitoring worker, SQLite in WAL mode (PostgreSQL support was added for hosting), and security headers, an optional API token and a mutating-request rate limit.' },
+        { k: 'Frontend', v: 'Next.js 16 and React 19 with Tailwind 4: Command Center service map, incident pages with Summary, Evidence, Investigation and Response tabs, an evidence explorer with copyable IDs, and an Admin Control Center for fault injection.' },
+        { k: 'Infrastructure', v: 'A local kind cluster running Google’s Online Boutique, plus manifests for Jaeger, Prometheus, Loki, an OpenTelemetry gateway, log and event collectors, and a least-privilege service account for fault injection.' },
+        { k: 'Tests', v: 'A pytest suite (the README reports about 390 tests, with a throw-away database and no live telemetry) and a Playwright end-to-end suite that its commit history describes as 76 checks across desktop, tablet and phone widths.' },
+      ],
+      stack: [
+        { k: 'FastAPI', v: 'API and worker' },
+        { k: 'Prometheus · Loki · Jaeger', v: 'metrics, logs, traces' },
+        { k: 'OpenTelemetry', v: 'collection' },
+        { k: 'Kubernetes (kind)', v: 'demo cluster' },
+        { k: 'Gemini', v: 'proposes hypotheses' },
+        { k: 'Next.js · React 19', v: 'web UI' },
+      ],
+      status: {
+        built: ['Observability stack on a kind cluster', 'Statistical and rule-based detection', 'Incident grouping and lifecycle', 'Evidence engine with stable IDs and source states', 'Gemini investigation loop and claim verifier', 'Remediation safety gate and approval workflow', 'Admin Control Center with five reversible fault scenarios', 'Web UI checked at desktop, tablet and phone sizes'],
+        partial: ['Live Gemini has run first-round investigations. Follow-up rounds were tested with a mocked transport only.', 'The automatic recovery lifecycle is implemented and tested but off by default, and has not been exercised on a live recovery.'],
+        planned: ['Evaluation against a one-shot baseline: not run yet'],
+      },
+      limits: [
+        'Authentication is a single shared token, not per-user identity.',
+        'Prometheus keeps 2 hours, Loki 6 hours and Jaeger holds up to 4,000 traces in memory, so history is lost on restart.',
+        'The database is SQLite unless the hosted PostgreSQL configuration is used.',
+        'Only 7 of 10 services emit traces, and span-derived metrics do not exist for the cart, shipping and ad services. They show “no data”, never zero.',
+        'Raw pod logs still exist on the kind node, outside Loki and ORBIT.',
+      ],
+      learned: [
+        'Why a model needs a checker that is not a model: prompt rules reduce invention, but only a separate comparison against stored records can catch it.',
+        'Statistical detection needs guards (traffic floors, absolute thresholds) as much as it needs a clever statistic, or it raises incidents nobody cares about.',
+        'Reporting “source failed” differently from “nothing found” is the difference between an honest tool and a misleading one.',
+        'Working in a team of four on one repository: shared interfaces, pull requests and documents that record what is verified and what is not.',
+      ],
+      mine: 'Most of the repository history is from my accounts (69 of 85 commits): detection, incident grouping, the evidence engine, the investigation loop and claim verifier, the safety gate, the Admin Control Center, the first frontend dashboard and its redesign with Playwright end-to-end tests, and the deployment and reliability scripts.',
+      mineNote: 'Summarised from the commit history. The hackathon team divided the work into four “member” parts, and I have not claimed more than the commits show.',
+      team: [
+        { k: 'Suprith Shetty', v: 'Backend core, detection and grouping, evidence engine, investigation loop and verifier, safety gate, fault injection, first frontend and its tests, deployment scripts' },
+        { k: 'anushkauppin-dev (Anushka Uppin)', v: 'Gemini structured output, verifier fixes and evaluation harness; a redesigned frontend (later renamed ORBIT)' },
+        { k: 'somanjali', v: 'Alert cooldown, the structured evidence package, PostgreSQL support and hosting configuration' },
+        { k: 'shreyamishra6303 (Shreya)', v: 'Observability and telemetry checks, Kubernetes events collector, the public-hosting password gate' },
+      ],
+    },
+  },
+
 ];
 
 /* Featured projects appear as folders, in this order. The rest appear under "More work". Order is editorial, not chronological. */
-export const featuredIds: Project['id'][] = ['yapp', 'voyageiq', 'retrieva', 'astra-chronus', 'nexability', 'interview-room'];
+export const featuredIds: Project['id'][] = ['orbit', 'voyageiq', 'retrieva', 'astra-chronus', 'nexability', 'interview-room'];
 export const moreIds: Project['id'][] = [];
 const byId = (id: Project['id']) => catalogue.find((p) => p.id === id)!;
 export const featured: Project[] = featuredIds.map(byId);
