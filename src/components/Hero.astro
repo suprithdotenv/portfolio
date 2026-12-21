@@ -102,8 +102,8 @@ const tex = await getImage({ src: cutout, format: 'webp', width: 1100, quality: 
     border-radius: 3px; box-shadow: 0 18px 40px -18px rgb(0 0 0 / 0.5); will-change: transform; transform: rotate(2deg);
   }
   .polaroid svg { width: 100%; aspect-ratio: 560 / 330; border-radius: 2px; }
-  .cap { display: flex; align-items: center; justify-content: space-between; padding: 0.5rem 0.2rem; font-size: 0.65rem; font-weight: 600; }
-  .cap .chip { padding: 0.18rem 0.45rem; font-size: 0.6rem; }
+  .cap { display: flex; align-items: center; justify-content: space-between; padding: 0.5rem 0.2rem; font-size: 0.75rem; font-weight: 600; }
+  .cap .chip { padding: 0.18rem 0.45rem; font-size: 0.75rem; }
   .cap .cat { color: var(--tone); }
   .talk {
     position: absolute; z-index: 5; right: 4.2vw; bottom: 8svh; display: flex; align-items: center; gap: 0.9rem; padding: 0.5rem 0.5rem 0.5rem 0.5rem;
@@ -112,7 +112,7 @@ const tex = await getImage({ src: cutout, format: 'webp', width: 1100, quality: 
   .talk .mini { width: 3.2rem; height: 3.2rem; border-radius: 3px; overflow: hidden; flex: none; }
   .talk :global(.mini img) { width: 100%; height: 100%; object-fit: cover; object-position: 52% 28%; }
   .who { display: grid; line-height: 1.25; flex: 1; }
-  .who small { font-size: 0.62rem; color: #a9a9a9; }
+  .who small { font-size: 0.75rem; color: #a9a9a9; }
   .who b { font-size: 0.82rem; }
   .go { display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: 3px; background: #ffe8e0; color: var(--accent-ui); font-weight: 800; transition: background 0.3s, color 0.3s; }
   .go:hover { background: var(--accent-ui); color: #fff; }
@@ -131,7 +131,7 @@ const tex = await getImage({ src: cutout, format: 'webp', width: 1100, quality: 
   }
   @media (max-width: 760px) {
     .hero { min-height: max(100svh, 38rem); }
-    .meta { top: 5.6rem; max-width: 12rem; font-size: 0.62rem; }
+    .meta { top: 5.6rem; max-width: 12rem; font-size: 0.75rem; }
     .ghost { top: 17svh; font-size: 24.5vw; }
     .figure { right: -22vw; height: auto; width: 142vw; max-height: 80svh; }
     .figure :global(img) { object-position: bottom center; }

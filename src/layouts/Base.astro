@@ -64,8 +64,8 @@ const jsonLd = {
         d.classList.add('js');
         if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
           d.classList.add('motion-pending');
-          // safety net: if the motion bundle has not started after 6 s, drop the overlay and show the page
-          setTimeout(function () { if (window.__motionBooted) return; d.classList.remove('motion-pending'); var p = document.querySelector('[data-pre]'); if (p) p.remove(); }, 6000);
+          // safety net: if the motion bundle has not started after 3.5 s, drop the overlay and show the page
+          setTimeout(function () { if (window.__motionBooted) return; d.classList.remove('motion-pending'); var p = document.querySelector('[data-pre]'); if (p) p.remove(); }, 3500);
         }
       })(document.documentElement);
     </script>

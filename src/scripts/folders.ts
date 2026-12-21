@@ -65,8 +65,10 @@ export function initFolders({ getLenis, reduce, fine }: Opts) {
     const t = (sel: string) => $$(sel, set);
     const all = [...t('[data-cd]'), ...t('[data-pop]'), ...t('[data-bar]')];
     gsap.killTweensOf([...all, ...t('.kl'), ...t('[data-draw]')]);
-    gsap.set(all, { clearProps: 'all' });
-    gsap.set(t('.kl'), { clearProps: 'opacity,filter' });
+    // GSAP warns on an empty target list, and most folders lack some of these hooks
+    if (all.length) gsap.set(all, { clearProps: 'all' });
+    const kl = t('.kl');
+    if (kl.length) gsap.set(kl, { clearProps: 'opacity,filter' });
     t<SVGGeometryElement>('[data-draw]').forEach((p) => { p.style.strokeDasharray = ''; p.style.strokeDashoffset = ''; });
     gsap.set([veil, closeBtn], { clearProps: 'all' });
   }
