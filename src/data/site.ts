@@ -1,7 +1,7 @@
 /**
  * Single source of truth for all site copy.
- * Every factual claim was re-verified against source code, manifests and git history
- * (see docs/DIRECTION.md and docs/REDESIGN.md). Do not add metrics, users or roles the repositories don't support.
+ * Every factual claim was checked against source code, manifests, READMEs and git history.
+ * Do not add metrics, users, awards or roles the repositories don't support.
  *
  * Each project has two layers:
  *   simple: what a visitor outside computer science can read in ten seconds
@@ -12,7 +12,7 @@ export const person = {
   name: 'Suprith Shetty',
   first: 'Suprith',
   last: 'Shetty',
-  role: 'Engineer',
+  role: 'Engineering student',
   email: 'shettysuprith04@gmail.com',
   github: 'https://github.com/suprithdotenv',
   githubHandle: 'suprithdotenv',
@@ -23,9 +23,9 @@ export const person = {
 };
 
 export const seo = {
-  title: 'Suprith Shetty, Engineer',
+  title: 'Suprith Shetty · Engineering student, BMSIT&M',
   description:
-    'Suprith Shetty is a second-year engineering student at BMSIT&M, Bengaluru. He builds maritime routing engines, inclusive-hiring platforms, real-time systems and document intelligence, and contributes to the ASTRA team’s counter-UAS simulation work.',
+    'Second-year engineering student at BMSIT&M, Bengaluru. Projects in backend engineering, geospatial routing, AI-assisted tools and incident analysis, built solo and with teams.',
 };
 
 export type Link = { label: string; href: string };
@@ -532,10 +532,10 @@ export const showcase: Showcase[] = [
   { id: 'interview-room', chapter: 'Engineering for accessibility', title: 'Accessible Interview Room', beat: 'Live captions and a signing avatar for a Deaf candidate. A prototype: the sign mappings are pending review by an ISL signer.', when: 'Repository activity 2 to 3 Nov 2026 · 7 commits' },
 ];
 
+/** Shown in the About editor (facts.json). Counts are derived from the project data so they cannot drift. */
 export const facts = [
-  { n: '5', label: 'Systems built end to end', sub: 'routing, hiring, messaging, defence simulation, document intelligence' },
-  { n: '3', label: 'Live deployments', sub: 'Yapp, Accessible Interview Room, AR/VR Hub site' },
-  { n: 'Top 5', label: 'Teams at college level', sub: 'NexAbility, selected to represent BMSIT&M' },
+  { n: '2nd', label: 'Year of study', sub: 'BMSIT&M, Bengaluru' },
+  { n: String(projects.length), label: 'Projects documented here', sub: 'each page says what is solo, team work or a contribution' },
 ];
 
 /* --------------------------------------------------------------- SKILLS

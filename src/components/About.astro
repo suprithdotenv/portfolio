@@ -41,17 +41,19 @@ const aboutTs: Row[] = [
   R(''),
   ...[
     '/**',
-    ' * I like problems that don’t fit inside a tutorial.',
-    ' * The ocean has no road network. A candidate’s skills',
-    ' * shouldn’t be scored against their accommodations.',
-    ' * A drone doesn’t wait for your model to finish thinking.',
+    ' * I’m a second-year engineering student at BMSIT&M, Bengaluru.',
+    ' * I learn by building things slightly beyond what I already know:',
+    ' * a routing engine, a document-search tool, a hiring platform,',
+    ' * an incident-investigation dashboard.',
+    ' * Some projects are solo, some are team work, one followed',
+    ' * tutorials. Each project page says which is which.',
     ' */',
     'export const suprith = {',
     `  name: '${person.name}',`,
     `  studies: 'engineering, second year',`,
     `  college: '${person.collegeShort}, ${person.city}',`,
-    `  builds: 'systems that meet a real constraint',`,
-    `  habit: 'model the real constraint',`,
+    `  interests: ['backend engineering', 'AI / ML', 'practical projects'],`,
+    `  currently: 'learning by building, and by working with teams',`,
     '};',
   ].map(R),
 ];
@@ -62,12 +64,12 @@ const stackTs: Row[] = [
   R('};'),
 ];
 const principles: [string, string, string][] = [
-  ['Model the real constraint', 'Coastlines, accommodations, sensor latency. The interesting part of a problem is usually the part a tutorial leaves out.', 'VoyageIQ · NexAbility'],
-  ['Baseline before cleverness', 'A tuned Kalman filter before a neural net, Dijkstra before heuristics. Know what “good” looks like first.', 'ASTRA Chronus'],
-  ['Check the answer', 'If it routes ships, every segment is checked against the coastline. If it answers questions, every claim is checked against the page.', 'VoyageIQ · Retrieva'],
-  ['Build it with people', 'Technical teams, shared interfaces, code other engineers can read in a pull request.', 'ASTRA · NexAbility'],
+  ['Start from the real constraint', 'The ocean has no road network. A candidate’s skills shouldn’t be scored against their accommodations. I try to find the constraint a tutorial would skip.', 'VoyageIQ · NexAbility'],
+  ['Show the evidence', 'If it answers a question, the answer cites the page. If it investigates an incident, each claim is checked against stored records.', 'Retrieva · ORBIT'],
+  ['Write down what isn’t done', 'Every project page lists its limits and status. Prototypes are labelled as prototypes.', 'All project pages'],
+  ['Build it with people', 'Team projects, shared interfaces and pull-request review. Each page says who did what.', 'NexAbility · ORBIT · MalleHaadi'],
 ];
-const mdRows: Row[] = [{ html: '<i class="h">#</i> <i class="t">How I work</i>' }, { html: '' }];
+const mdRows: Row[] = [{ html: '<i class="h">#</i> <i class="t">How I’m learning to work</i>' }, { html: '' }];
 principles.forEach(([t, d, s], i) => {
   mdRows.push({ html: `<i class="h">##</i> <i class="n">${i + 1}.</i> <i class="t">${esc(t)}</i>` });
   mdRows.push({ html: esc(d) });
@@ -84,7 +86,7 @@ const link = (href: string, text: string, ext = true) => `<a href="${href}"${ext
 const contactMd: Row[] = [
   { html: '<i class="h">#</i> <i class="t">Say hello</i>' },
   { html: '' },
-  { html: 'Happy to talk about engineering problems, internships and teams.' },
+  { html: 'Happy to talk about projects, internships and learning from teams.' },
   { html: '' },
   { html: `<i class="p">-</i> <i class="v">Email</i>  ${link(`mailto:${person.email}`, person.email, false)}` },
   { html: `<i class="p">-</i> <i class="v">GitHub</i>  ${link(person.github, `github.com/${person.githubHandle}`)}` },

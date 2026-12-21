@@ -8,7 +8,7 @@ const links = [
 ];
 ---
 <header class="nav" data-nav>
-  <a class="logo" href="#home" aria-label={`${person.name}, home`}>Suprith<sup>®</sup></a>
+  <a class="logo" href="#home" aria-label={`${person.name}, home`}>Suprith</a>
   <nav class="links" aria-label="Primary">
     {[{ href: '#home', label: 'Home' }, ...links].map((l) => (
       <a href={l.href} data-link aria-label={l.label}><span class="roll" aria-hidden="true">{[...l.label].map((c, i) => <span class="rc" style={`--i:${i}`} data-t={c}>{c}</span>)}</span></a>
@@ -21,7 +21,7 @@ const links = [
 
 <dialog id="menu" class="menu" aria-label="Menu" data-menu>
   <div class="menu-top">
-    <span class="logo">Suprith<sup>®</sup></span>
+    <span class="logo">Suprith</span>
     <button class="menu-close" data-menu-close aria-label="Close menu"><span aria-hidden="true">✕</span></button>
   </div>
   <div class="menu-body">
@@ -48,7 +48,6 @@ const links = [
   .nav.solid { background: var(--accent-ui); }
   .nav.hide { transform: translateY(-101%); }
   .logo { font-weight: 800; font-size: 1.15rem; letter-spacing: -0.04em; justify-self: start; }
-  .logo sup { font-size: 0.55em; margin-left: 1px; vertical-align: super; }
   .links { display: flex; gap: clamp(1.4rem, 4vw, 4.5rem); font-size: 0.875rem; font-weight: 600; }
   .links a { position: relative; padding: 0.4rem 0; }
   .links a::after {
