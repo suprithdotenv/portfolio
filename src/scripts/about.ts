@@ -14,6 +14,13 @@ export function initAbout({ gsap, reduce }: Opts) {
   const tabs = $$('[data-tab]', root), wraps = $$('[data-tabw]', root), files = $$('[data-file]', root), panels = $$('[data-panel]', root);
   const title = root.querySelector('[data-title]')!, pos = root.querySelector('[data-pos]')!, kind = root.querySelector('[data-kindlabel]')!, crumb = root.querySelector('[data-crumb]')!, empty = root.querySelector<HTMLElement>('[data-empty]')!;
   const scroller = root.querySelector<HTMLElement>('.scroll')!;
+  // The editor and file tree scroll on their own, but only while they have room to move in the wheel's direction.
+  // Once they reach an end (or have nothing to scroll) the wheel goes on to the page. Lenis's data-lenis-prevent
+  // would swallow the wheel completely and make the page feel stuck while the pointer is over the editor.
+  [scroller, ...$$('.tree', root)].forEach((el) => el.addEventListener('wheel', (e) => {
+    const room = (e as WheelEvent).deltaY < 0 ? el.scrollTop > 0 : el.scrollTop + el.clientHeight < el.scrollHeight - 1;
+    if (room) e.stopPropagation();
+  }, { passive: true }));
   const dirOf: Record<string, string> = {};
   files.forEach((f) => { dirOf[f.dataset.file!] = f.closest('[data-fold]')?.getAttribute('data-fold') || ''; });
   let open = wraps.filter((w) => !w.hidden).map((w) => w.dataset.tabw!);

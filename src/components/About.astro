@@ -137,7 +137,7 @@ const icon = (n: string) => (n.endsWith('.ts') ? 'TS' : n.endsWith('.md') ? 'MD'
             ))}
           </div>
           <p class="crumb" data-crumb aria-hidden="true">suprith <b>›</b> src <b>›</b> about.ts</p>
-          <div class="scroll" data-lenis-prevent>
+          <div class="scroll">
             {files.map((f) => (
               <ol class="code" role="tabpanel" id={`pn-${f.id}`} aria-labelledby={`tb-${f.id}`} data-panel={f.id} data-lang={f.lang} data-kind={f.kind} tabindex="0" hidden={f.id !== 'about'}>
                 {f.rows.map((r, n) => (
