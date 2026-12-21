@@ -84,7 +84,7 @@ const total = skillGroups.reduce((n, g) => n + g.skills.length, 0);
   .key { margin-top: 2rem; color: #8f8f8f; max-width: 70ch; }
 
   @media (max-width: 900px) {
-    .grid { grid-template-columns: 1fr; }
+    .grid { grid-template-columns: 1fr; gap: 1.2rem; }
     .cats { display: flex; overflow-x: auto; border: 0; gap: 0.5rem; padding-bottom: 0.4rem; scrollbar-width: none; }
     .cat { flex: none; border: 1px solid #3a3a3a; border-radius: 99px; padding: 0.55rem 1rem; }
     .cat[aria-selected='true'] { padding-left: 1rem; background: var(--accent-ui); border-color: var(--accent-ui); box-shadow: none; }
