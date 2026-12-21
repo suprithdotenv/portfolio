@@ -1,20 +1,21 @@
 ---
-import { projects, showcase } from '../data/site';
+import { featured, positionOf, roleLabel } from '../data/site';
 import FolderVis from './FolderVis.astro';
 
 /* Each folder's paper comes from the site palette (hero orange, ink, tone grey, ground). White text on every
-   paper meets 4.5:1 or is large display type. */
-const skin: Record<string, { paper: string; back: string; ink: string; x: string; y: string; w: string; r: string; z: number }> = {
-  'yapp':           { paper: '#f6f6f6', back: '#cfcfcf', ink: '#121212', x: '2%',  y: '9%',  w: '23%', r: '-4deg',  z: 2 },
-  'voyageiq':       { paper: '#d93800', back: '#a82a00', ink: '#ffffff', x: '27%', y: '0%',  w: '30%', r: '1.5deg', z: 3 },
-  'retrieva':       { paper: '#e6e6e6', back: '#b9b9b9', ink: '#121212', x: '61%', y: '6%',  w: '25%', r: '-2.5deg', z: 2 },
-  'astra-chronus':  { paper: '#2a2a2a', back: '#171717', ink: '#ffffff', x: '5%',  y: '53%', w: '26%', r: '3deg',   z: 3 },
-  'nexability':     { paper: '#cc4428', back: '#9c3024', ink: '#ffffff', x: '36%', y: '50%', w: '28%', r: '-2deg',  z: 4 },
-  'interview-room': { paper: '#686868', back: '#4a4a4a', ink: '#ffffff', x: '68%', y: '51%', w: '25%', r: '3.5deg', z: 2 },
-};
+   paper meets 4.5:1 or is large display type. Slots are positions on the desk, filled in the order of `featured`. */
+const slots = [
+  { paper: '#f6f6f6', back: '#cfcfcf', ink: '#121212', x: '2%',  y: '9%',  w: '23%', r: '-4deg',   z: 2 },
+  { paper: '#d93800', back: '#a82a00', ink: '#ffffff', x: '27%', y: '0%',  w: '30%', r: '1.5deg',  z: 3 },
+  { paper: '#e6e6e6', back: '#b9b9b9', ink: '#121212', x: '61%', y: '6%',  w: '25%', r: '-2.5deg', z: 2 },
+  { paper: '#2a2a2a', back: '#171717', ink: '#ffffff', x: '5%',  y: '53%', w: '26%', r: '3deg',    z: 3 },
+  { paper: '#cc4428', back: '#9c3024', ink: '#ffffff', x: '36%', y: '50%', w: '28%', r: '-2deg',   z: 4 },
+  { paper: '#686868', back: '#4a4a4a', ink: '#ffffff', x: '68%', y: '51%', w: '25%', r: '3.5deg',  z: 2 },
+];
+const skin = Object.fromEntries(featured.map((p, i) => [p.id, slots[i]]));
 const part = (h: string, i: number) => h.split('|')[i];
-const byId = Object.fromEntries(showcase.map((s) => [s.id, s]));
 const sty = (id: string) => `--paper:${skin[id].paper};--back:${skin[id].back};--fink:${skin[id].ink}`;
+---
 ---
 <section class="files dark on-dark" id="files" aria-labelledby="files-h">
   <div class="wrap">
@@ -23,21 +24,21 @@ const sty = (id: string) => `--paper:${skin[id].paper};--back:${skin[id].back};-
         <p class="chip" data-reveal>Project files</p>
         <h2 class="h2" id="files-h" data-words>Open a folder.<br /><span class="tone">Step inside the project.</span></h2>
       </div>
-      <p class="lead" data-reveal>Six folders, ordered by repository evidence. Open one for the short version, then take the deep dive for the architecture.</p>
+      <p class="lead" data-reveal>Six projects: what I built alone, what I built with teams, and how. Open a folder for the short version, then take the deep dive for the architecture and my part in it.</p>
     </div>
   </div>
 
   <div class="wrap">
-    <ul class="desk" data-desk aria-label="Project folders">
-      {projects.map((p, i) => {
+    <ul class="desk" data-desk aria-label="Featured projects">
+      {featured.map((p) => {
         const k = skin[p.id];
         return (
           <li class="fd" data-fd={p.id} style={`${sty(p.id)};--x:${k.x};--y:${k.y};--w:${k.w};--r:${k.r};--z:${k.z}`}>
             <button type="button" class="fd-btn" data-fd-open={p.id} aria-haspopup="dialog" aria-label={`Open the ${p.name} folder`}>
-              <span class="fd-back"><span class="fd-tab"><b>{p.no}</b>{p.caption}</span></span>
+              <span class="fd-back"><span class="fd-tab"><b>{positionOf(p.id).n}</b>{p.caption}</span></span>
               <span class="fd-peek" aria-hidden="true"><FolderVis id={p.id} size="mini" /></span>
               <span class="fd-front">
-                <span class="fd-top"><span>{byId[p.id].chapter}</span><span>{p.year}</span></span>
+                <span class="fd-top"><span>{p.chapter}</span><span>{p.year}</span></span>
                 <span class:list={['fd-name', { long: p.name.length > 12 }]} data-kinetic aria-hidden="true">{p.name}</span>
                 <span class="fd-open" aria-hidden="true">Open <i>↗</i></span>
                 <span class="fd-sheen" aria-hidden="true"></span>
@@ -55,19 +56,18 @@ const sty = (id: string) => `--paper:${skin[id].paper};--back:${skin[id].back};-
     <button type="button" class="fo-close" data-fo-close><span aria-hidden="true">←</span> Back to the folders <kbd aria-hidden="true">Esc</kbd></button>
     <div class="fo-scroll" data-fo-scroll>
       <div class="fo-inner">
-        {projects.map((p) => {
-          const s = byId[p.id];
+        {featured.map((p) => {
           return (
             <div class="set" data-set={p.id} hidden style={sty(p.id)}>
               <article class="cd cd-ttl" data-cd>
-                <p class="kick">{s.chapter} · {p.no}</p>
+                <p class="kick">{p.chapter} · {positionOf(p.id).n}</p>
                 <h3 class:list={['nm', { long: p.name.length > 12 }]} data-kin-lazy>{p.name}</h3>
                 <p class="hd">{part(p.headline, 0)} <span>{part(p.headline, 1)}</span></p>
-                <p class="when">{s.when}</p>
+                <p class="when">{p.when}</p>
                 <p class="tags">
+                  <span class="tg role">{roleLabel[p.role]}</span>
                   {p.badge && <span class="tg">{p.badge}</span>}
-                  {s.team && <span class="tg">{s.team}</span>}
-                  {s.proof && <span class="tg warn">{s.proof}</span>}
+                  {p.proof && <span class="tg warn">{p.proof}</span>}
                 </p>
               </article>
 
@@ -95,7 +95,7 @@ const sty = (id: string) => `--paper:${skin[id].paper};--back:${skin[id].back};-
 
               <article class="cd cd-min" data-cd>
                 <h4>My part</h4>
-                <p>{p.deep.mine}</p>
+                <p>{p.roleLine}</p>
               </article>
 
               <article class="cd cd-cta" data-cd>
@@ -173,12 +173,12 @@ const sty = (id: string) => `--paper:${skin[id].paper};--back:${skin[id].back};-
   .fo-clone .fd-front { transition: none; }
 
   .set { display: grid; gap: 0.75rem; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(11.5rem, 1fr)); min-height: calc(100svh - 5.3rem); }
-  .set[data-set='yapp']           { grid-template-areas: 'ttl ttl ttl vis vis vis' 'wha wha flo vis vis vis' 'dock stk flo min cta cta'; }
-  .set[data-set='voyageiq']       { grid-template-areas: 'vis vis vis vis ttl ttl' 'vis vis vis vis wha wha' 'dock flo flo stk min cta'; }
-  .set[data-set='retrieva']       { grid-template-areas: 'vis vis ttl ttl ttl ttl' 'vis vis wha wha stk stk' 'dock flo flo flo min cta'; }
-  .set[data-set='astra-chronus']  { grid-template-areas: 'ttl ttl wha vis vis vis' 'flo flo flo vis vis vis' 'dock stk min min cta cta'; }
-  .set[data-set='nexability']     { grid-template-areas: 'dock ttl ttl ttl wha wha' 'vis vis vis flo flo flo' 'vis vis vis stk min cta'; }
-  .set[data-set='interview-room'] { grid-template-areas: 'ttl ttl vis vis vis vis' 'wha wha vis vis vis vis' 'flo flo stk min cta dock'; }
+  .set[data-set='voyageiq']        { grid-template-areas: 'vis vis vis vis ttl ttl' 'vis vis vis vis wha wha' 'dock flo flo stk min cta'; }
+  .set[data-set='orbit']           { grid-template-areas: 'ttl ttl vis vis vis vis' 'wha wha vis vis vis vis' 'dock flo flo stk min cta'; }
+  .set[data-set='mallehaadi']      { grid-template-areas: 'vis vis vis ttl ttl ttl' 'vis vis vis wha wha wha' 'dock flo flo stk min cta'; }
+  .set[data-set='retrieva']        { grid-template-areas: 'vis vis ttl ttl ttl ttl' 'vis vis wha wha stk stk' 'dock flo flo flo min cta'; }
+  .set[data-set='nexability']      { grid-template-areas: 'dock ttl ttl ttl wha wha' 'vis vis vis flo flo flo' 'vis vis vis stk min cta'; }
+  .set[data-set='outreach-studio'] { grid-template-areas: 'ttl ttl ttl wha wha dock' 'vis vis vis flo flo flo' 'vis vis vis stk min cta'; }
   .cd-ttl { grid-area: ttl; } .cd-vis { grid-area: vis; } .cd-wha { grid-area: wha; } .cd-flo { grid-area: flo; }
   .cd-stk { grid-area: stk; } .cd-min { grid-area: min; } .cd-cta { grid-area: cta; } .fo-dock { grid-area: dock; }
 

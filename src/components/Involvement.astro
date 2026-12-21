@@ -1,6 +1,5 @@
 ---
-import Pending from './Pending.astro';
-import { involvement, pending } from '../data/site';
+import { involvement } from '../data/site';
 ---
 <section class="inv dark on-dark" id="involvement">
   <div class="wrap">
@@ -17,15 +16,13 @@ import { involvement, pending } from '../data/site';
             <p class="who">{x.org}</p>
             <p class="txt">{x.body}</p>
             <dl><div><dt>{x.meta[0]}</dt><dd>{x.meta[1]}</dd></div></dl>
-            <a class="link-u" href={x.href} rel={x.href.startsWith('#') ? undefined : 'noopener'}>{x.href.startsWith('#') ? 'Read the project' : 'Visit'} ↗</a>
+            {x.open
+              ? <button type="button" class="link-u" data-open={x.open} aria-haspopup="dialog">Read the project ↗</button>
+              : <a class="link-u" href={x.href} rel="noopener" target="_blank">Visit<span class="sr-only"> {x.title} (opens in a new tab)</span> ↗</a>}
           </div>
         </li>
       ))}
     </ul>
-    <div class="sap">
-      <p class="note lab">SAP: photographs to come</p>
-      <div class="pair"><Pending label={pending.sap1} ratio="4 / 3" /><Pending label={pending.sap2} ratio="4 / 3" /></div>
-    </div>
   </div>
 </section>
 <style>
@@ -42,8 +39,5 @@ import { involvement, pending } from '../data/site';
   dl { margin: 1rem 0; } dl div { display: flex; justify-content: space-between; gap: 1rem; border-top: 1px solid #3a3a3a; padding: 0.55rem 0; font-size: 0.78rem; }
   dt { color: #9a9a9a; } dd { font-weight: 650; }
   .link-u { font-size: 0.82rem; }
-  .sap { margin-top: clamp(2.5rem, 5vw, 5rem); display: grid; gap: 0.8rem; }
-  .lab { color: #9a9a9a; }
-  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; max-width: 52rem; }
-  @media (max-width: 960px) { .grid { grid-template-columns: 1fr; } .pair { grid-template-columns: 1fr; } }
+  @media (max-width: 960px) { .grid { grid-template-columns: 1fr; } }
 </style>

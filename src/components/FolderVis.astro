@@ -6,13 +6,15 @@
  */
 import { Picture } from 'astro:assets';
 import map from '../data/voyage-map.json';
-import yapp from '../assets/shots/yapp-live.png';
-import signs from '../assets/shots/room-signing.png';
-import gloss from '../assets/shots/room-gloss.png';
+import { projects } from '../data/site';
+import { shot } from '../lib/shots';
 
 type Props = { id: string; size: 'mini' | 'full' };
 const { id, size } = Astro.props;
 const full = size === 'full';
+const proj = projects.find((x) => x.id === id)!;
+const shots = proj.shots ?? [];
+const generic = proj.visual === 'shots' && !['yapp', 'interview-room'].includes(id);
 const funnel = [['All chunks', ''], ['12', 'closest by cosine distance'], ['5', 'after cross-encoder rerank'], ['Checked', 'grounded at ≥ 0.70']];
 const statuses = ['AVAILABLE', 'ON_REQUEST', 'NOT_SPECIFIED', 'UNAVAILABLE'];
 const frames = [['CONNECT', 'JWT verified'], ['SEND /app/chat', 'stored as SENT'], ['/user/queue', 'to the recipient only'], ['SEND /app/read', 'marked READ']];
@@ -20,7 +22,7 @@ const frames = [['CONNECT', 'JWT verified'], ['SEND /app/chat', 'stored as SENT'
 <div class:list={['fv', `fv-${id}`, size]} data-vis={id}>
   {id === 'yapp' && (
     <>
-      <div class="shot"><Picture src={yapp} alt={full ? 'Yapp sign-in screen, from the live deployment' : ''} formats={['avif', 'webp']} widths={full ? [560, 960] : [320, 480]} sizes={full ? '(max-width: 1000px) 90vw, 36rem' : '16rem'} /></div>
+      <div class="shot"><Picture src={shot(shots[0].file)} alt={full ? shots[0].alt : ''} formats={['avif', 'webp']} widths={full ? [560, 960] : [320, 480]} sizes={full ? '(max-width: 1000px) 90vw, 36rem' : '16rem'} /></div>
       {full && <ol class="frames" aria-label="One message, as STOMP frames">{frames.map(([a, b]) => <li data-pop><b>{a}</b><span>{b}</span></li>)}</ol>}
     </>
   )}
@@ -57,10 +59,13 @@ const frames = [['CONNECT', 'JWT verified'], ['SEND /app/chat', 'stored as SENT'
       )}
     </div>
   )}
+  {generic && (
+    <div class="shot gen"><Picture src={shot(shots[0].file)} alt={full ? shots[0].alt : ''} formats={['avif', 'webp']} widths={full ? [560, 960] : [320, 480]} sizes={full ? '(max-width: 1000px) 90vw, 36rem' : '16rem'} /></div>
+  )}
   {id === 'interview-room' && (
     <>
-      <Picture class="sg" src={signs} alt={full ? 'Four frames of the 3D avatar mid-sign, from the live Accessible Interview Room' : ''} formats={['avif', 'webp']} widths={full ? [560, 960] : [420, 640]} sizes={full ? '(max-width: 1000px) 90vw, 40rem' : '18rem'} />
-      {full && <Picture class="gl" src={gloss} alt="The live app’s interpreter panel: the English caption, the gloss YOU INTRODUCE YOURSELF and the fingerspelling indicator." formats={['avif', 'webp']} widths={[560, 960]} sizes="(max-width: 1000px) 90vw, 40rem" />}
+      <Picture class="sg" src={shot(shots[0].file)} alt={full ? shots[0].alt : ''} formats={['avif', 'webp']} widths={full ? [560, 960] : [420, 640]} sizes={full ? '(max-width: 1000px) 90vw, 40rem' : '18rem'} />
+      {full && <Picture class="gl" src={shot(shots[1].file)} alt={shots[1].alt} formats={['avif', 'webp']} widths={[560, 960]} sizes="(max-width: 1000px) 90vw, 40rem" />}
     </>
   )}
 </div>
@@ -74,6 +79,8 @@ const frames = [['CONNECT', 'JWT verified'], ['SEND /app/chat', 'stored as SENT'
   .fv.mini img { height: 100%; object-fit: cover; object-position: top; }
   .fv.mini .sg img { object-position: center; }
   .fv-yapp.full .shot { box-shadow: 0 0 0 1px #0002; }
+  .fv .shot.gen, .fv .shot.gen picture, .fv .shot.gen img { height: 100%; }
+  .fv .shot.gen img { object-fit: cover; object-position: top left; }
   .fv .frames { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.4rem; }
   .fv .frames li { background: #121212; color: #fff; border-radius: 4px; padding: 0.5rem 0.6rem; display: grid; gap: 0.15rem; }
   .fv .frames b { font: 600 0.62rem var(--mono); letter-spacing: 0.02em; }

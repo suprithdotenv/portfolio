@@ -30,8 +30,8 @@ const total = skillGroups.reduce((n, g) => n + g.skills.length, 0);
               <ul class="cloud">
                 {g.skills.map((s) => (
                   <li>
-                    <button class:list={['sk', `w${Math.min(4, Math.max(1, s.projects.length))}`]} data-skill data-name={s.name} data-evidence={s.evidence}
-                      data-projects={s.projects.map((id) => `${id}:${names[id]}`).join('|')} aria-describedby="sk-detail">
+                    <button class:list={['sk', `w${Math.min(4, Math.max(1, s.projects.filter((id) => names[id]).length))}`]} data-skill data-name={s.name} data-evidence={s.evidence}
+                      data-projects={s.projects.filter((id) => names[id]).map((id) => `${id}:${names[id]}`).join('|')} aria-describedby="sk-detail">
                       {s.name}
                     </button>
                   </li>

@@ -112,16 +112,6 @@ section { position: relative; }
 .tag-list { display: flex; flex-wrap: wrap; gap: 0.35rem; }
 .tag { font-size: 0.72rem; font-weight: 600; background: #efefef; border-radius: 3px; padding: 0.25rem 0.5rem; color: var(--ink-2); }
 
-/* ---------------------------------------------------- placeholder (honest) */
-.pending {
-  display: grid; place-items: center; text-align: center; gap: 0.4rem; padding: 1.5rem;
-  border: 1.5px dashed #b9b9b9; border-radius: var(--radius); color: var(--tone); background:
-    repeating-linear-gradient(45deg, transparent 0 10px, rgb(0 0 0 / 0.025) 10px 11px);
-}
-.pending b { display: block; font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent-text); }
-.dark .pending { border-color: #4a4a4a; color: #a5a5a5; background: repeating-linear-gradient(45deg, transparent 0 10px, rgb(255 255 255 / 0.03) 10px 11px); }
-.dark .pending b { color: #ff7a4d; }
-
 /* ------------------------------------------------------------------ motion
    Hidden start-states apply only while the motion bundle is about to run. */
 html.motion-pending .hero [data-hero-in],

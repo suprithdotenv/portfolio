@@ -31,17 +31,28 @@ export const seo = {
 export type Link = { label: string; href: string };
 export type FlowNode = { id: string; label: string; sub: string; detail: string };
 export type Pair = { k: string; v: string };
+/** solo: I built it. team: built with others (see `team`). contribution: I added to someone else's project. */
+export type Role = 'solo' | 'team' | 'contribution';
+export type Shot = { file: string; alt: string }; // file name inside src/assets/shots
 
 export type Project = {
-  id: 'voyageiq' | 'nexability' | 'yapp' | 'astra-chronus' | 'retrieva' | 'interview-room';
-  no: string;
+  id: 'voyageiq' | 'orbit' | 'mallehaadi' | 'retrieva' | 'nexability' | 'outreach-studio' | 'yapp' | 'astra-chronus' | 'interview-room';
   name: string;
   caption: string; // reference-style chip: ● NAME  /category
   headline: string; // two-tone: line one / line two
   year: string;
   badge?: string;
-  simple: { problem: string; does: string; why: string };
-  note?: string; // honest label shown under the visual
+  chapter: string; // the folder's tab
+  when: string; // repository evidence for the dates, never project inception
+  proof?: string; // recognition that still needs a source, shown as a warning tag
+  role: Role;
+  roleLine: string; // one sentence shown at the top of the project: what is mine, what is not
+  /** 'map' and 'radar' are drawn from the project's own data; 'diagram' is a schematic built from the code's parameters;
+   *  'shots' are real screenshots listed in `shots`. */
+  visual: 'map' | 'radar' | 'diagram' | 'shots';
+  shots?: Shot[];
+  simple: { problem: string; does: string };
+  note?: string; // honest caption under the visual
   links: Link[];
   deep: {
     kicker: string;
@@ -56,25 +67,34 @@ export type Project = {
     build: Pair[];
     stack: Pair[];
     status: { built: string[]; partial: string[]; planned: string[] };
+    limits: string[];
+    learned: string[];
     mine: string;
     mineNote?: string;
+    team?: Pair[]; // who built which part, where known
   };
 };
 
-export const projects: Project[] = [
+const catalogue: Project[] = [
   /* --------------------------------------------------------------- YAPP */
   {
     id: 'yapp',
-    no: '01',
     name: 'Yapp',
     caption: 'Real-time messaging',
     headline: 'Chat is simple.|Until it has to be instant.',
     year: '2026',
     badge: 'Where my backend journey began',
+    chapter: 'First steps',
+    when: 'Repository activity 20 Aug to 4 Sep 2026 · 12 commits',
+    role: 'solo',
+    roleLine: 'Solo, tutorial-guided learning project. All 12 commits are from my accounts.',
+    visual: 'shots',
+    shots: [
+      { file: 'yapp-live.png', alt: 'Yapp sign-in screen, from the live deployment' },
+    ],
     simple: {
       problem: 'A chat app only feels instant if every message arrives in order, reaches only the right person, and nobody else can read it.',
       does: 'A real-time messaging app. The code covers sign-up and sign-in, live one-to-one chat, typing indicators, read receipts, emoji reactions and file sharing.',
-      why: 'A tutorial-guided project through which I explored authentication, real-time communication and the foundations of building a full-stack application.',
     },
     note: 'Screenshot of the live app’s sign-in screen.',
     links: [
@@ -135,6 +155,16 @@ export const projects: Project[] = [
         partial: ['A DELIVERED status is defined in the model but not set yet'],
         planned: ['Group conversations', 'Message editing and deletion', 'Push notifications'],
       },
+      limits: [
+        'The in-memory STOMP broker suits a single instance; scaling out would need an external broker.',
+        'A DELIVERED status exists in the model but is never set.',
+        'The repository does not record which parts follow the tutorials, so I do not claim the architecture as my own design.',
+      ],
+      learned: [
+        'A WebSocket authenticates once, not per request, so the JWT check moved into a channel interceptor on the STOMP CONNECT frame.',
+        'Per-user destinations (/user/queue) are what keep a message from reaching anyone but its recipient.',
+        'Two ordered Spring Security filter chains, one for /ws and one for the REST API, stop neither from shadowing the other.',
+      ],
       mine: 'My first hands-on backend project. I started from tutorials and learned by implementing and experimenting. All 12 commits are from my accounts, but I did not design this architecture independently, and the repository does not record which parts follow the tutorials.',
     },
   },
@@ -142,15 +172,18 @@ export const projects: Project[] = [
   /* ------------------------------------------------------------ VOYAGEIQ */
   {
     id: 'voyageiq',
-    no: '02',
     name: 'VoyageIQ',
     caption: 'Maritime routing',
     headline: 'The ocean has no roads.|So I built one.',
     year: '2026',
+    chapter: 'Geospatial engineering',
+    when: 'First repository 4 Sep 2026 · engine republished 23 Nov 2026',
+    role: 'solo',
+    roleLine: 'Solo project. I wrote both versions: the first in Java and Spring Boot, then the Python rewrite.',
+    visual: 'map',
     simple: {
       problem: 'A ship can’t sail in a straight line. Continents, canals and narrow straits are in the way.',
       does: 'VoyageIQ finds the shortest sailable route between two ports and checks every leg against real coastline.',
-      why: 'The route that looks shortest on a map is often the one that crosses a continent.',
     },
     note: 'World map drawn from VoyageIQ’s own graph and port data. The route is a schematic of Shanghai to Rotterdam, not engine output.',
     links: [
@@ -212,6 +245,16 @@ export const projects: Project[] = [
         partial: ['Panama corridor: flagged as a data limitation'],
         planned: ['ML layer: AIS data, weather, ETA prediction'],
       },
+      limits: [
+        'Panama is flagged as a data limitation: the current data does not support that corridor.',
+        'The ML layer (AIS data, weather, ETA prediction) is planned, not built.',
+        'A 3.5° grid cannot represent a canal a few hundred metres wide, so narrow passages rely on hand-verified waypoint sequences.',
+      ],
+      learned: [
+        'A coarse graph answers “which way” cheaply; geometry answers “is it really water”. Keeping the two apart kept search fast and results honest.',
+        'A spatial index (an STRtree) turns a brute-force test against 42,029 polygons into a handful of nearby checks.',
+        'Rewriting version 1 in Python changed what was practical: Shapely and NetworkX made geometry validation and corridor refinement far easier than extending a custom Java implementation.',
+      ],
       mine: 'Sole author of both repositories. Built first in Java / Spring Boot, then rebuilt in Python / FastAPI.',
     },
   },
@@ -219,15 +262,18 @@ export const projects: Project[] = [
   /* ------------------------------------------------------------ RETRIEVA */
   {
     id: 'retrieva',
-    no: '03',
     name: 'Retrieva',
     caption: 'Document intelligence',
     headline: 'An answer you can check.|Page by page.',
     year: '2026',
+    chapter: 'Document intelligence',
+    when: 'Repository activity 29 Sep to 24 Nov 2026 · 16 commits',
+    role: 'solo',
+    roleLine: 'Solo project. All 16 commits are from my accounts.',
+    visual: 'diagram',
     simple: {
       problem: 'Technical PDFs are long, often scanned, and hard to search. Asking an AI is fast, but you can’t tell whether it made the answer up.',
       does: 'Retrieva reads your documents, answers questions from them, and shows the pages behind each claim, or says it doesn’t know.',
-      why: 'An answer you can verify beats an answer that merely sounds right.',
     },
     note: 'Pipeline drawn from the code’s own parameters. Not a screenshot of the application.',
     links: [{ label: 'Retrieva on GitHub', href: 'https://github.com/suprithdotenv/Retrieva' }],
@@ -285,6 +331,15 @@ export const projects: Project[] = [
         partial: [],
         planned: ['Semantic entailment check for verification'],
       },
+      limits: [
+        'Claim verification is lexical (30% content-word overlap): it catches claims with no support, not subtle contradictions.',
+        'Needs PostgreSQL with pgvector and an LLM API key to run, so there is no zero-setup demo.',
+      ],
+      learned: [
+        'Retrieval has two jobs: a fast bi-encoder finds candidates (recall), a cross-encoder picks the best (precision).',
+        'Asking a model to cite is not verification. A separate check of every claim against the retrieved chunks is.',
+        'Chunks that never cross a page boundary make every citation point at a page a person can open.',
+      ],
       mine: 'Sole author.',
     },
   },
@@ -292,15 +347,18 @@ export const projects: Project[] = [
   /* --------------------------------------------------------- ASTRA CHRONUS */
   {
     id: 'astra-chronus',
-    no: '04',
     name: 'ASTRA Chronus',
     caption: 'Predictive defence systems',
     headline: 'Predict the threat.|Before it moves.',
     year: '2026',
+    chapter: 'Defence technology',
+    when: 'Fork 23 Oct 2026 · pull request #11 merged 24 Oct 2026',
+    role: 'contribution',
+    roleLine: 'Contribution to a team project. My documented part is the IMM-EKF prediction baseline. The simulator is a teammate’s.',
+    visual: 'radar',
     simple: {
       problem: 'A drone doesn’t announce where it’s heading. Defending against one means guessing its next moves before it makes them.',
       does: 'ASTRA Chronus is a simulation that tracks a drone, predicts its path, scores how dangerous it looks, and plans interceptions on a radar console.',
-      why: 'It explores how prediction could make defence faster. It is a simulation only, never connected to real sensors or weapons.',
     },
     note: 'Schematic drawn for this site to show the pipeline. It is not a screenshot of the application.',
     links: [
@@ -360,6 +418,15 @@ export const projects: Project[] = [
         partial: ['Neural behaviour classifier: defined, not trained'],
         planned: ['Real-sensor integration is out of scope: this is a simulation'],
       },
+      limits: [
+        'The behaviour classifier is rule-based at runtime; the neural version is defined but not trained.',
+        'The model was trained on synthetic trajectories only; there is no real flight data.',
+        'Some interface labels still say “LSTM” although the production model is a GRU. There is no CI or Docker yet.',
+      ],
+      learned: [
+        'A tuned filter baseline (IMM-EKF) gives a measuring stick for any learned predictor, so a neural model has to beat something real.',
+        'With no guidance after launch, interception quality depends almost entirely on prediction quality, which is why the simulator is built around it.',
+      ],
       mine: 'I’m on the ASTRA technical team that builds Chronus. In ASTRA’s research pipeline repository I wrote the IMM-EKF prediction baseline (706 lines plus 703 lines of tests, merged as PR #11).',
       mineNote: 'The simulator described above lives in a teammate’s repository, so I don’t claim any of it as my own.',
     },
@@ -368,16 +435,20 @@ export const projects: Project[] = [
   /* ---------------------------------------------------------- NEXABILITY */
   {
     id: 'nexability',
-    no: '05',
     name: 'NexAbility',
     caption: 'Inclusive hiring',
     headline: 'Score the skills.|Not the disclosure.',
     year: '2026',
     badge: 'Top 5 teams, college level',
+    chapter: 'Building beyond tutorials',
+    when: 'Repository activity 27 Oct to 23 Nov 2026 · 25 commits',
+    proof: 'Selected among the top 5 teams at college level to represent BMSIT',
+    role: 'team',
+    roleLine: 'Team of three. I set up the repository and built the backend platform.',
+    visual: 'diagram',
     simple: {
       problem: 'Job platforms rarely say whether a workplace can support someone with a disability, so candidates apply blind or stay quiet.',
       does: 'NexAbility matches people to jobs on skills alone, and shows separately what each employer offers, with a direct way to ask for adjustments.',
-      why: 'Hiring should judge ability, not what someone chooses to disclose.',
     },
     note: 'Companion prototype shown: the Accessible Interview Room, a live deployment.',
     links: [
@@ -437,6 +508,21 @@ export const projects: Project[] = [
         partial: ['AI agents (accommodation interview, candidate intelligence)'],
         planned: ['Video interviews'],
       },
+      limits: [
+        'The AI agents (accommodation interview, candidate intelligence) are partial.',
+        'Video interviews are planned, not built.',
+        'Accessibility compatibility depends on what employers declare; NOT_SPECIFIED stays visible rather than being guessed.',
+      ],
+      learned: [
+        'Splitting work along service boundaries (frontend, backend, ML) with a REST contract between them let three people build in parallel.',
+        'Keeping accessibility as a displayed, separate score avoids both penalising disclosure and hiding gaps.',
+        'Rotating refresh tokens against a revocation table limits how long a stolen token is useful.',
+      ],
+      team: [
+        { k: 'Suprith Shetty', v: 'Repository setup and the backend platform: APIs, storage, authorization' },
+        { k: 'Apeksha Devadiga', v: 'Frontend' },
+        { k: 'Anushka Uppin', v: 'ML matching service' },
+      ],
       mine: 'Team of three. I set up the repository and built the backend platform: APIs, storage and authorization. Apeksha Devadiga built the frontend and Anushka Uppin built the ML matching service.',
       mineNote: 'About 3,800 lines of the backend by git blame.',
     },
@@ -445,16 +531,23 @@ export const projects: Project[] = [
   /* ------------------------------------------------- ACCESSIBLE INTERVIEW ROOM */
   {
     id: 'interview-room',
-    no: '06',
     name: 'Accessible Interview Room',
     caption: 'Captions + sign-language avatar',
     headline: 'A hearing interviewer. A Deaf candidate.|One room.',
     year: '2026',
     badge: 'Prototype · signs pending ISL review',
+    chapter: 'Engineering for accessibility',
+    when: 'Repository activity 2 to 3 Nov 2026 · 7 commits',
+    role: 'solo',
+    roleLine: 'Solo prototype. All 7 commits are from my accounts.',
+    visual: 'shots',
+    shots: [
+      { file: 'room-signing.png', alt: 'Four frames of the 3D avatar mid-sign, from the live Accessible Interview Room' },
+      { file: 'room-gloss.png', alt: 'The live app’s interpreter panel: the English caption, the gloss YOU INTRODUCE YOURSELF and the fingerspelling indicator.' },
+    ],
     simple: {
       problem: 'A Deaf or hard-of-hearing candidate can’t follow a spoken interview without captions or an interpreter.',
       does: 'The interviewer speaks. The room shows live English captions and a 3D avatar that signs the sentence, using signs authored for this project.',
-      why: 'It explores how an interview could be made accessible in real time. The signs still need review by an ISL signer, so it is a prototype, not a replacement for one.',
     },
     note: 'Frames are screenshots of the live app, captured 5 December 2026. The avatar is a Mixamo model, which is not redistributed on this site. A screen recording is to follow.',
     links: [
@@ -512,25 +605,38 @@ export const projects: Project[] = [
         partial: ['About 280 authored word signs, all marked needs-ISL-review in the code', 'Gloss output has rough edges, for example “Tell me about your experience” becomes I YOUR EXPERIENCE TELL'],
         planned: ['Review of every sign by an ISL signer'],
       },
+      limits: [
+        'The sign mappings are not validated by an ISL signer, so this is not a validated ISL translation system.',
+        'The gloss has rough edges: “Tell me about your experience” becomes I YOUR EXPERIENCE TELL.',
+        'The avatar is a Mixamo model whose redistribution terms have not been established, so it is not bundled here.',
+      ],
+      learned: [
+        'Callbacks in an effect’s dependency list rebuilt the WebGL context on every state change. Loading the model once and using ref-bound callbacks removed the lag.',
+        'Speech recognition emits fragments. Deciding when a sentence is finished (punctuation or an 850 ms pause) is a design decision, not a detail.',
+      ],
       mine: 'All 7 commits are from my accounts (2 and 3 November 2026). The sign mappings are mine to document but have not been validated by an ISL signer, so this is not a validated ISL translation system.',
       mineNote: 'The avatar model is Adobe Mixamo’s Y Bot; redistribution permission has not been established, so it is not bundled here.',
     },
   },
 
+
 ];
 
-/* --------------------------------------------------------------- IMPACT */
-/* Project folders: ordered by repository evidence (first commit / creation date), not by importance.
-   `chapter` is the folder tab. Dates are repository activity, never project inception. */
-export type Showcase = { id: Project['id']; chapter: string; title: string; beat: string; when: string; team?: string; proof?: string };
-export const showcase: Showcase[] = [
-  { id: 'yapp', chapter: 'First steps', title: 'Yapp', beat: 'Where my backend journey began. A tutorial-guided project through which I explored authentication, real-time communication and the foundations of a full-stack application.', when: 'Repository activity 20 Aug to 4 Sep 2026 · 12 commits' },
-  { id: 'voyageiq', chapter: 'Geospatial engineering', title: 'VoyageIQ', beat: 'A maritime routing engine: a global ocean graph, a corridor-only regional refinement, and a validation pass that checks every leg against water polygons.', when: 'First repository 4 Sep 2026 · engine republished 23 Nov 2026' },
-  { id: 'retrieva', chapter: 'Document intelligence', title: 'Retrieva', beat: 'Answers drawn from technical PDFs, with page-level citations, so a claim can be checked against the page it came from.', when: 'Repository activity 29 Sep to 24 Nov 2026 · 16 commits' },
-  { id: 'astra-chronus', chapter: 'Defence technology', title: 'ASTRA CHRONUS', beat: 'A team research simulation of a counter-UAS pipeline, built with ASTRA at BMSIT. My documented contribution is the IMM-EKF prediction baseline.', when: 'Fork 23 Oct 2026 · pull request #11 merged 24 Oct 2026', team: 'Team project with ASTRA, BMSIT · simulation only' },
-  { id: 'nexability', chapter: 'Building beyond tutorials', title: 'NexAbility', beat: 'An accessibility-focused hiring platform that ranks jobs on professional fit and shows workplace accessibility beside each one, never blended into the rank.', when: 'Repository activity 27 Oct to 23 Nov 2026 · 25 commits', team: 'Team project', proof: 'Top 5 teams selected at college level to represent BMSIT. Certificate or announcement to follow.' },
-  { id: 'interview-room', chapter: 'Engineering for accessibility', title: 'Accessible Interview Room', beat: 'Live captions and a signing avatar for a Deaf candidate. A prototype: the sign mappings are pending review by an ISL signer.', when: 'Repository activity 2 to 3 Nov 2026 · 7 commits' },
-];
+/* Featured projects appear as folders, in this order. The rest appear under "More work". Order is editorial, not chronological. */
+export const featuredIds: Project['id'][] = ['yapp', 'voyageiq', 'retrieva', 'astra-chronus', 'nexability', 'interview-room'];
+export const moreIds: Project['id'][] = [];
+const byId = (id: Project['id']) => catalogue.find((p) => p.id === id)!;
+export const featured: Project[] = featuredIds.map(byId);
+export const more: Project[] = moreIds.map(byId);
+/** Every project with a case study, featured first. Skills, dialogs and counts read from this one list. */
+export const projects: Project[] = [...featured, ...more];
+/** "01 / 06" for a featured project, "1 / 3" for more work. */
+export const positionOf = (id: Project['id']) => {
+  const f = featuredIds.indexOf(id);
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return f >= 0 ? { n: pad(f + 1), of: pad(featuredIds.length), group: 'featured' as const } : { n: String(moreIds.indexOf(id) + 1), of: String(moreIds.length), group: 'more' as const };
+};
+export const roleLabel: Record<Role, string> = { solo: 'Solo project', team: 'Team project', contribution: 'Contribution' };
 
 /** Shown in the About editor (facts.json). Counts are derived from the project data so they cannot drift. */
 export const facts = [
@@ -619,19 +725,19 @@ export const skillGroups: SkillGroup[] = [
 /* ------------------------------------------------------------- ARCHIVE */
 export const archive = [
   { name: 'AR/VR Hub website', what: 'Interactive 3D site for the BMSIT&M AR/VR Hub, with a 3D event timeline.', tag: 'React Three Fiber', href: 'https://arvr-hub-website.vercel.app', repo: 'https://github.com/suprithdotenv/arvr-hub-website' },
-  { name: 'Accessible Interview Room', what: 'Live captions and a 3D Indian Sign Language avatar for Deaf candidates.', tag: 'Three.js · WebRTC', href: 'https://accessible-interview-room.onrender.com/', repo: 'https://github.com/suprithdotenv/accessible-interview-room' },
-  { name: 'Order-Flow', what: 'Food-ordering backend with FastAPI, SQLAlchemy and Alembic migrations.', tag: 'In progress', repo: 'https://github.com/suprithdotenv/Order-Flow' },
-  { name: 'DSA in C++', what: 'Data-structure solutions, auto-synced from TUF+.', tag: 'Ongoing', repo: 'https://github.com/suprithdotenv/TUF-Solutions' },
+  { name: 'Order-Flow', what: 'Food-ordering backend with FastAPI, SQLAlchemy and Alembic migrations. One commit so far.', tag: 'In progress', repo: 'https://github.com/suprithdotenv/Order-Flow' },
+  { name: 'DSA practice', what: 'Data-structure and algorithm solutions in C++ and Python, auto-synced from TUF+.', tag: 'Ongoing', repo: 'https://github.com/suprithdotenv/TUF-Solutions' },
 ];
 
 /* --------------------------------------------------------- INVOLVEMENT */
-export const involvement = [
+type Involvement = { title: string; org: string; body: string; meta: [string, string]; href?: string; open?: Project['id'] };
+export const involvement: Involvement[] = [
   {
     title: 'Selected among the top 5 teams, college level',
     org: 'NexAbility',
     body: 'One of the five teams chosen to represent BMSIT&M.',
     meta: ['Recognition', '2026'],
-    href: '#nexability',
+    open: 'nexability',
   },
   {
     title: 'ASTRA, BMSIT&M',
@@ -648,12 +754,6 @@ export const involvement = [
     href: 'https://bmsitcodingclub.space/',
   },
 ];
-
-/** Assets still needed from Suprith: rendered as clearly marked placeholders. */
-export const pending = {
-  sap1: 'SAP photograph 1 of 2',
-  sap2: 'SAP photograph 2 of 2',
-};
 
 /** The same twelve words as `tickerWords`, grouped by what they are (no new claims). */
 export const tickerGroups: { label: string; items: string[] }[] = [

@@ -1,46 +1,38 @@
 ---
 import { Picture } from 'astro:assets';
-import Pending from './Pending.astro';
+import FolderVis from './FolderVis.astro';
 import map from '../data/voyage-map.json';
-import { projects } from '../data/site';
-import yapp from '../assets/shots/yapp-live.png';
-import room from '../assets/shots/interview-room-live.png';
-import signs from '../assets/shots/room-signing.png';
-import gloss from '../assets/shots/room-gloss.png';
+import { projects, featured, more, positionOf, roleLabel } from '../data/site';
+import { shot } from '../lib/shots';
 
 const onRoute = ['suez_canal', 'bab_el_mandeb', 'strait_of_malacca', 'strait_of_gibraltar', 'english_channel'];
-const wanted: Record<string, string> = {
-  voyageiq: 'VoyageIQ dashboard: Shanghai to Rotterdam with the refined route and chokepoints on',
-  nexability: 'NexAbility: a candidate’s ranked matches with accessibility statuses',
-  'astra-chronus': 'ASTRA Chronus radar console: a screenshot or short recording from the real app',
-  yapp: 'Yapp: two users chatting, with a typing indicator and a reaction',
-  retrieva: 'Retrieva: an answer with page citations and its verification score',
-  'interview-room': 'Accessible Interview Room: a screen recording of speech, captions and the avatar signing together (from Suprith, to follow)',
-};
-const chapters = [['arch', 'Architecture'], ['flow', 'Workflow'], ['logic', 'Logic'], ['why', 'Decisions'], ['hard', 'Challenges'], ['built', 'Build'], ['status', 'Status'], ['mine', 'My part']];
+const chapters = [['over', 'Overview'], ['arch', 'Architecture'], ['flow', 'Workflow'], ['logic', 'Logic'], ['why', 'Decisions'], ['hard', 'Challenges'], ['built', 'Build'], ['status', 'Status'], ['learned', 'Learned']];
 ---
-{projects.map((p, idx) => {
-  const next = projects[(idx + 1) % projects.length];
+{projects.map((p) => {
+  const group = positionOf(p.id).group === 'featured' ? featured : more;
+  const next = group[(group.findIndex((x) => x.id === p.id) + 1) % group.length];
+  const pos = positionOf(p.id);
   const [l1, l2] = p.headline.split('|');
   return (
     <dialog class="dd" id={`dd-${p.id}`} aria-labelledby={`dd-t-${p.id}`} data-dd={p.id} data-lenis-prevent>
       <div class="dd-bar">
         <span class="dd-name"><span class="chip">{p.name}</span><span class="cat">/{p.deep.kicker}</span></span>
-        <nav class="dd-chap" aria-label="Chapters">{chapters.map(([id, label]) => <a href={`#${p.id}-${id}`} data-chap>{label}</a>)}</nav>
+        <nav class="dd-chap" aria-label={`${p.name} chapters`}>{chapters.map(([id, label]) => <a href={`#${p.id}-${id}`} data-chap>{label}</a>)}</nav>
         <button class="dd-close btn light" data-dd-close aria-label={`Close ${p.name}`}>Close <span class="ic" aria-hidden="true">✕</span></button>
       </div>
 
       <div class="dd-scroll" data-dd-scroll>
         <header class="dd-hero wrap">
-          <p class="note">{p.no} / 05 · {p.year}{p.badge ? ` · ${p.badge}` : ''}</p>
+          <p class="note">{pos.group === 'featured' ? `${pos.n} / ${pos.of}` : `More work ${pos.n} / ${pos.of}`} · {p.year}{p.badge ? ` · ${p.badge}` : ''}</p>
           <h2 class="dd-title display" id={`dd-t-${p.id}`}>{p.name}</h2>
           <p class="dd-sub h3">{l1} <span class="tone">{l2}</span></p>
-          <p class="dd-lede">{p.deep.motivation}</p>
-          <p class="dd-links">{p.links.map((l) => <a class="link-u" href={l.href} rel="noopener">{l.label} ↗</a>)}</p>
+          <p class="dd-role"><span class:list={['role', `role-${p.role}`]}>{roleLabel[p.role]}</span><span>{p.roleLine}</span></p>
+          <p class="dd-lede">{p.simple.does}</p>
+          <p class="dd-links">{p.links.map((l) => <a class="link-u" href={l.href} rel="noopener" target="_blank">{l.label}<span class="sr-only"> (opens in a new tab)</span> ↗</a>)}</p>
         </header>
 
         <div class="dd-visual wrap">
-          {p.id === 'voyageiq' && (
+          {p.visual === 'map' && (
             <div class="vqv">
               <svg viewBox={map.viewBox} role="img" aria-label="Map of the schematic Shanghai to Rotterdam route and the chokepoint corridors it passes">
                 <use href="#vq-nodes" fill="none" stroke="#cfcfcf" stroke-width="3" stroke-linecap="round" />
@@ -49,23 +41,47 @@ const chapters = [['arch', 'Architecture'], ['flow', 'Workflow'], ['logic', 'Log
                 <path d={map.route} fill="none" stroke="#121212" stroke-width="3" stroke-linejoin="round" />
                 {map.routeEnds.map((e) => <circle cx={e.x} cy={e.y} r="7" fill="#fff" stroke="#121212" stroke-width="3" />)}
               </svg>
-              <p class="note">Drawn from VoyageIQ’s ocean-graph nodes and port data. The route is a schematic of Shanghai to Rotterdam; corridors in orange are the ones it passes.</p>
+              <p class="note">{p.note} Corridors in orange are the ones the route passes.</p>
             </div>
           )}
-          {p.id === 'nexability' && (
-            <div class="shot"><Picture src={room} alt="Accessible Interview Room set-up screen" formats={['avif', 'webp']} widths={[720, 1200]} sizes="(max-width: 900px) 94vw, 1000px" /><p class="note">Companion prototype, live: the Accessible Interview Room, built for NexAbility’s mission.</p></div>
+          {p.visual === 'radar' && (
+            <div class="radar-wrap">
+              <div class="radar"><canvas data-radar-dd role="img" aria-label="Large schematic of the simulation pipeline: tracking, prediction, aim point and interception."></canvas><span class="sim-tag">Schematic drawn for this site</span></div>
+              <p class="note">{p.note}</p>
+            </div>
           )}
-          {p.id === 'astra-chronus' && (
-            <div class="radar"><canvas data-radar-dd role="img" aria-label="Large schematic of the simulation pipeline: tracking, prediction, aim point and interception."></canvas><span class="sim-tag">Simulation schematic · drawn for this site, not the app’s interface</span></div>
+          {p.visual === 'diagram' && (
+            <div class="diag">
+              <FolderVis id={p.id} size="full" />
+              <p class="note">{p.note}</p>
+            </div>
           )}
-          {p.id === 'interview-room' && (
-            <div class="shot"><Picture src={signs} alt="Four frames of the 3D avatar mid-sign, from the live app" formats={['avif', 'webp']} widths={[720, 1200]} sizes="(max-width: 900px) 94vw, 1000px" /><Picture src={gloss} alt="The live app’s caption and gloss strip for “Can you introduce yourself?”" formats={['avif', 'webp']} widths={[720, 1200]} sizes="(max-width: 900px) 94vw, 1000px" /><p class="note">Screenshots of the live app, captured 5 December 2026, while the avatar signed “Can you introduce yourself?”. The gloss shown is the app’s output. The sign mappings are pending review by an ISL signer.</p></div>
+          {p.visual === 'shots' && p.shots && (
+            <div class="shot">
+              <div class:list={['shots', { multi: p.shots.length > 1 }]}>
+                {p.shots.map((sh) => <Picture src={shot(sh.file)} alt={sh.alt} formats={['avif', 'webp']} widths={[720, 1200]} sizes={p.shots!.length > 1 ? '(max-width: 900px) 94vw, 600px' : '(max-width: 900px) 94vw, 1000px'} loading="lazy" decoding="async" />)}
+              </div>
+              <p class="note">{p.note}</p>
+            </div>
           )}
-          {p.id === 'yapp' && (
-            <div class="shot"><Picture src={yapp} alt="Yapp sign-in screen" formats={['avif', 'webp']} widths={[720, 1200]} sizes="(max-width: 900px) 94vw, 1000px" /><p class="note">The live app’s sign-in screen.</p></div>
-          )}
-          <Pending label={wanted[p.id]} ratio="21 / 6" class="dd-pending" />
         </div>
+
+        <section class="dd-sec dd-over wrap" id={`${p.id}-over`}>
+          <div class="over-grid">
+            <div><h3 class="h3">The <span class="tone">problem</span></h3><p class="body-t">{p.simple.problem}</p></div>
+            <div><h3 class="h3">Why I <span class="tone">built it</span></h3><p class="body-t">{p.deep.motivation}</p></div>
+          </div>
+          <div class="mine">
+            <p class="chip">My part</p>
+            <p class="mine-t">{p.deep.mine}</p>
+            {p.deep.mineNote && <p class="small muted">{p.deep.mineNote}</p>}
+            {p.deep.team && (
+              <dl class="team" aria-label="Who built what">
+                {p.deep.team.map((t) => <div><dt>{t.k}</dt><dd>{t.v}</dd></div>)}
+              </dl>
+            )}
+          </div>
+        </section>
 
         <section class="dd-sec dd-arch on-dark wrap" id={`${p.id}-arch`} data-flow>
           <h3 class="h3">Architecture<span class="tone"> · {p.deep.flowTitle.toLowerCase()}</span></h3>
@@ -117,18 +133,19 @@ const chapters = [['arch', 'Architecture'], ['flow', 'Workflow'], ['logic', 'Log
         <section class="dd-sec wrap" id={`${p.id}-status`}>
           <h3 class="h3">Where it <span class="tone">stands</span></h3>
           <div class="status">
-            <div><h4>Built</h4><ul>{p.deep.status.built.map((s) => <li>{s}</li>)}</ul></div>
+            <div><h4>Working</h4><ul>{p.deep.status.built.map((s) => <li>{s}</li>)}</ul></div>
             <div><h4>Partial</h4><ul>{p.deep.status.partial.length ? p.deep.status.partial.map((s) => <li>{s}</li>) : <li class="none">Nothing half-done.</li>}</ul></div>
-            <div><h4>Planned</h4><ul>{p.deep.status.planned.map((s) => <li>{s}</li>)}</ul></div>
+            <div><h4>Planned</h4><ul>{p.deep.status.planned.length ? p.deep.status.planned.map((s) => <li>{s}</li>) : <li class="none">Nothing recorded in the repository.</li>}</ul></div>
+          </div>
+          <div class="limits">
+            <h4>Limitations</h4>
+            <ul>{p.deep.limits.map((s) => <li>{s}</li>)}</ul>
           </div>
         </section>
 
-        <section class="dd-sec wrap" id={`${p.id}-mine`}>
-          <div class="mine">
-            <p class="chip">My part</p>
-            <p class="mine-t">{p.deep.mine}</p>
-            {p.deep.mineNote && <p class="small muted">{p.deep.mineNote}</p>}
-          </div>
+        <section class="dd-sec wrap" id={`${p.id}-learned`}>
+          <h3 class="h3">What I <span class="tone">learned</span></h3>
+          <ul class="learned">{p.deep.learned.map((s) => <li>{s}</li>)}</ul>
         </section>
 
         <footer class="dd-foot wrap">
@@ -150,9 +167,10 @@ const chapters = [['arch', 'Architecture'], ['flow', 'Workflow'], ['logic', 'Log
   }
   .dd[open] { display: block; }
   .dd::backdrop { background: rgb(0 0 0 / 0.5); }
-  .dd-bar { position: absolute; z-index: 5; inset: 0 0 auto 0; height: 4.1rem; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding-inline: var(--gutter); background: rgb(246 246 246 / 0.92); backdrop-filter: blur(10px); border-bottom: 1px solid var(--rule); }
+  .dd-bar { position: absolute; z-index: 5; inset: 0 0 auto 0; height: 4.1rem; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 1rem; align-items: center; padding-inline: var(--gutter); background: rgb(246 246 246 / 0.92); backdrop-filter: blur(10px); border-bottom: 1px solid var(--rule); }
   .dd-name { display: flex; align-items: center; gap: 0.6rem; font-size: 0.75rem; font-weight: 600; min-width: 0; }
   .dd-name .cat { color: var(--tone); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  @media (max-width: 1320px) { .dd-name .cat { display: none; } }
   .dd-chap { display: flex; gap: 1.1rem; font-size: 0.78rem; font-weight: 600; }
   .dd-chap a { color: var(--tone); padding: 0.3rem 0; border-bottom: 2px solid transparent; transition: color 0.2s, border-color 0.3s; }
   .dd-chap a:hover, .dd-chap a.on { color: var(--ink); border-color: var(--accent); }
@@ -162,16 +180,24 @@ const chapters = [['arch', 'Architecture'], ['flow', 'Workflow'], ['logic', 'Log
   .dd-title { font-size: clamp(3.4rem, 12.5vw, 13rem); line-height: 0.84; }
   .dd-sub { max-width: 22ch; }
   .dd-lede { font-size: clamp(1.1rem, 1.7vw, 1.6rem); line-height: 1.4; max-width: 46ch; letter-spacing: -0.015em; }
+  .dd-role { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.5rem 0.8rem; font-size: 0.95rem; line-height: 1.45; max-width: 60ch; }
+  .role { font: 700 0.68rem var(--sans); letter-spacing: 0.04em; text-transform: uppercase; padding: 0.28rem 0.55rem; border-radius: 3px; background: var(--ink); color: #fff; white-space: nowrap; }
+  .role-team { background: var(--accent-ui); }
+  .role-contribution { background: var(--tone); }
   .dd-links { display: flex; gap: 1.5rem; flex-wrap: wrap; font-size: 0.9rem; }
   .dd-visual { display: grid; gap: 1rem; padding-block: 1rem 2rem; }
-  .vqv, .shot, .radar { background: var(--surface); padding: 8px; border-radius: var(--radius); }
+  .vqv, .shot, .diag { background: var(--surface); padding: 8px; border-radius: var(--radius); }
+  .shots { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr)); gap: 8px; }
+  .diag :global(.fv) { min-height: 16rem; border-radius: 3px; }
+  .diag .note, .radar-wrap .note { padding: 0.7rem 0.3rem 0.3rem; }
+  .radar-wrap { background: var(--surface); padding: 8px; border-radius: var(--radius); }
   .vqv svg { width: 100%; background: #f0f0f0; border-radius: 3px; }
-  .shot :global(img) { width: 100%; border-radius: 3px; max-height: 70svh; object-fit: cover; object-position: top; }
+  .shot :global(img) { width: 100%; border-radius: 3px; background: #f0f0f0; }
+  .shots.multi :global(img) { aspect-ratio: 3 / 2; object-fit: cover; object-position: top left; }
   .vqv .note, .shot .note { padding: 0.7rem 0.3rem 0.3rem; }
   .radar { position: relative; background: var(--ink); padding: 0; }
   .radar canvas { width: 100%; height: clamp(22rem, 52vw, 40rem); }
   .sim-tag { position: absolute; left: 0.9rem; top: 0.8rem; font-size: 0.66rem; font-weight: 700; color: #fff; background: rgb(255 255 255 / 0.14); padding: 0.3rem 0.6rem; border-radius: 3px; }
-  .dd-pending { margin-top: 0.4rem; }
 
   .dd-sec { padding-block: clamp(2.5rem, 5vw, 4.5rem); border-top: 1px solid var(--rule); display: grid; gap: 1.8rem; }
   .dd-sec .h3 { font-size: clamp(1.6rem, 3.4vw, 3.2rem); }
@@ -214,6 +240,19 @@ const chapters = [['arch', 'Architecture'], ['flow', 'Workflow'], ['logic', 'Log
   .status li { padding: 0.45rem 0; border-top: 1px solid var(--rule); font-size: 0.92rem; }
   .status .none { color: var(--tone); }
   .status > div:nth-child(1) li::before { content: '✓ '; color: var(--accent-text); font-weight: 800; }
+  .over-grid { display: grid; grid-template-columns: 1fr 1.4fr; gap: clamp(1.5rem, 4vw, 4rem); }
+  .over-grid .h3 { font-size: clamp(1.4rem, 2.6vw, 2.4rem); margin-bottom: 0.9rem; }
+  .body-t { max-width: 58ch; line-height: 1.55; font-size: 1.02rem; }
+  .team { display: grid; gap: 0; width: 100%; margin-top: 0.4rem; }
+  .team div { display: grid; grid-template-columns: minmax(9rem, 0.35fr) 1fr; gap: 1.5rem; padding: 0.8rem 0; border-top: 1px solid #3a3a3a; font-size: 0.92rem; line-height: 1.45; }
+  .team dt { font-weight: 700; }
+  .team dd { color: #dcdcdc; }
+  .limits { background: var(--surface); border-radius: var(--radius); padding: 1.2rem; }
+  .limits h4 { font-size: 0.8rem; margin-bottom: 0.7rem; color: var(--tone); }
+  .limits li { padding: 0.55rem 0; border-top: 1px solid var(--rule); font-size: 0.92rem; line-height: 1.5; max-width: 90ch; }
+  .learned { display: grid; gap: 0; max-width: 62rem; counter-reset: l; }
+  .learned li { counter-increment: l; position: relative; padding: 1rem 0 1rem 3.2rem; border-top: 1px solid var(--rule); line-height: 1.5; }
+  .learned li::before { content: counter(l); position: absolute; left: 0; top: 0.85rem; width: 1.9rem; height: 1.9rem; border-radius: 50%; border: 1.5px solid var(--ink); display: grid; place-items: center; font-size: 0.78rem; font-weight: 700; }
   .mine { background: var(--ink); color: #fff; border-radius: var(--radius); padding: clamp(1.4rem, 3vw, 2.6rem); display: grid; gap: 1rem; justify-items: start; }
   .mine .chip { background: var(--ink-2); color: #fff; border-color: #333; }
   .mine-t { font-size: clamp(1.2rem, 2.2vw, 2rem); line-height: 1.25; letter-spacing: -0.03em; max-width: 36ch; font-weight: 600; }
@@ -227,7 +266,8 @@ const chapters = [['arch', 'Architecture'], ['flow', 'Workflow'], ['logic', 'Log
 
   @media (max-width: 900px) {
     .dd-bar { grid-template-columns: 1fr auto; } .dd-chap { display: none; }
-    .table div { grid-template-columns: 1fr; gap: 0.3rem; }
+    .table div, .team div { grid-template-columns: 1fr; gap: 0.3rem; }
+    .over-grid { grid-template-columns: 1fr; }
     .status { grid-template-columns: 1fr; }
   }
 </style>
