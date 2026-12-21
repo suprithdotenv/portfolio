@@ -8,8 +8,11 @@ interface Props { title?: string; description?: string; noindex?: boolean }
 const { title = seo.title, description = seo.description, noindex = false } = Astro.props;
 
 const site = Astro.site;
-const canonical = site ? new URL(Astro.url.pathname, site).href : undefined;
+// a noindex page (the 404) gets no canonical: its own URL is meaningless
+const canonical = site && !noindex ? new URL(Astro.url.pathname, site).href : undefined;
+const origin = site ? new URL('/', site).href : undefined;
 const ogImage = site ? new URL('/og.png', site).href : '/og.png';
+const ogAlt = 'Suprith Shetty, second-year engineering student at BMSIT&M, Bengaluru: portfolio';
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -17,7 +20,7 @@ const jsonLd = {
   name: person.name,
   jobTitle: 'Engineering student',
   email: `mailto:${person.email}`,
-  url: canonical,
+  url: origin,
   sameAs: [person.github],
   affiliation: { '@type': 'CollegeOrUniversity', name: person.college, address: person.city },
   knowsAbout: ['Graph algorithms', 'Geospatial engineering', 'Backend systems', 'Real-time systems', 'State estimation', 'Retrieval-augmented generation'],
@@ -31,7 +34,7 @@ const jsonLd = {
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="author" content={person.name} />
-    {noindex && <meta name="robots" content="noindex" />}
+    {noindex && <meta name="robots" content="noindex,follow" />}
     {canonical && <link rel="canonical" href={canonical} />}
     <meta name="theme-color" content="#cc4428" />
     <meta name="color-scheme" content="light" />
@@ -39,17 +42,21 @@ const jsonLd = {
     <link rel="preload" href={interTight} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={jetbrains} as="font" type="font/woff2" crossorigin />
 
-    <meta property="og:type" content="profile" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={person.name} />
+    <meta property="og:locale" content="en_IN" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:image" content={ogImage} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={ogAlt} />
     {canonical && <meta property="og:url" content={canonical} />}
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image:alt" content={ogAlt} />
 
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
     <script is:inline>
