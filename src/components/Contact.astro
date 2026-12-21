@@ -16,7 +16,6 @@ import Crowd from './Crowd.astro';
           </div>
           <div class="line"><span class="k">GitHub</span><a class="v link-u" href={person.github} rel="noopener">github.com/{person.githubHandle}</a></div>
           <div class="line"><span class="k">Based in</span><span class="v">{person.city}, India</span></div>
-          <a class="btn" href={`mailto:${person.email}`} data-magnet>Send an email <span class="ic" aria-hidden="true">↗</span></a>
           <p class="status" role="status" data-copy-status></p>
         </div>
       </article>
@@ -50,7 +49,6 @@ import Crowd from './Crowd.astro';
   .k { color: var(--tone); font-size: 0.78rem; font-weight: 600; } .v { font-weight: 650; overflow-wrap: anywhere; }
   .copy { font-size: 0.75rem; font-weight: 700; background: #f0f0f0; padding: 0.4rem 0.7rem; border-radius: 3px; transition: background 0.2s, color 0.2s; }
   .copy:hover { background: var(--ink); color: #fff; }
-  .in .btn { justify-self: stretch; justify-content: space-between; }
   .status { min-height: 1.2em; font-size: 0.78rem; color: var(--accent-text); font-weight: 650; text-align: center; margin: 0; }
   .big { font-size: clamp(2.8rem, 8.2vw, 8.4rem); }
   .big :global(.tone) { color: rgb(255 255 255 / 0.62); }
