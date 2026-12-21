@@ -728,10 +728,107 @@ const catalogue: Project[] = [
     },
   },
 
+  /* ---------------------------------------------------------- MALLEHAADI */
+  {
+    id: 'mallehaadi',
+    name: 'MalleHaadi',
+    caption: 'Flood-aware walking routes',
+    headline: 'A map shows the way.|Not what you’ll wade through.',
+    year: '2026',
+    badge: 'Hackathon prototype',
+    chapter: 'Geospatial and community data',
+    when: 'Repository activity 15 Dec 2026 · 39 commits',
+    role: 'team',
+    roleLine: 'Built by Team Orbito Core. The repository’s 39 commits are all from my account; the history does not record how the work was split.',
+    visual: 'shots',
+    shots: [
+      { file: 'mallehaadi-route.jpg', alt: 'The route assessment view: a recommended walking route from KR Market to Cubbon Park in Bengaluru passing the KR Circle underpass, with the reasons and the evidence limits written out beside a 3D map.' },
+      { file: 'mallehaadi-report.jpg', alt: 'Step one of five in the community report flow: choosing what happened, such as waterlogging, a flooded underpass or a fallen tree, above a map of Bengaluru with underpass markers.' },
+    ],
+    simple: {
+      problem: 'A map shows where to go, but not what you may meet on the way: a flooded road, a waterlogged underpass, a stretch that goes under every monsoon.',
+      does: 'MalleHaadi plans walking routes in Bengaluru and weighs them against rain forecasts, flood history, underpass vulnerability and reports from people on the street. It recommends a route and explains the reasons, the limits and what evidence is missing.',
+    },
+    note: 'Screenshots of the running app from the repository’s README. The community reports shown include demo data, and the app says so on screen.',
+    links: [{ label: 'MalleHaadi on GitHub', href: 'https://github.com/suprithdotenv/MalleHaadi' }],
+    deep: {
+      kicker: 'FastAPI · PostGIS · GraphHopper · MapLibre',
+      motivation:
+        'A hackathon prototype for safer urban mobility in a city where monsoon rain regularly floods underpasses. The core idea is to be honest about evidence. A route with no reports is not “clear”, it is “unknown”, and the app says what it does and does not know.',
+      flowTitle: 'Follow one route request',
+      flow: [
+        { id: 'routes', label: 'Candidate routes', sub: 'GraphHopper on OpenStreetMap', detail: 'GraphHopper returns candidate walking (and driving) routes. The backend segments each road path so evidence can be attached to the stretch it applies to.' },
+        { id: 'annotate', label: 'Annotate segments', sub: 'weather · history · underpasses · reports', detail: 'Each segment is matched to Open-Meteo rain (forecast and ERA5 history), cited historical flood records, mapped underpasses and community reports. Missing data is listed as missing, not filled in.' },
+        { id: 'status', label: 'Segment status', sub: 'BLOCKED > UNCERTAIN > CLEAR > UNKNOWN', detail: 'A pure function assigns each segment a status in that precedence. Weather and flood history never change the status by themselves; only ground evidence does.' },
+        { id: 'eligible', label: 'Route eligibility', sub: 'BLOCKED or UNCERTAIN are out', detail: 'A route is eligible unless a segment is BLOCKED (a credible critical obstruction) or UNCERTAIN (an unconfirmed hazard report). A route with no reports can still be recommended, with a limited-evidence disclosure.' },
+        { id: 'rank', label: 'Rank', sub: 'CLEAR above UNKNOWN', detail: 'Eligible routes are ranked by tier first (fresh passable observations beat unknown), then by duration plus 0.1 × distance plus a configurable weather and vulnerability penalty. The README calls the penalty a heuristic cost, not a probability of flooding.' },
+        { id: 'explain', label: 'Recommend and explain', sub: 'reasons · limits · missing evidence', detail: 'The response includes why the route won, which warnings apply and which evidence is missing. A WebSocket pushes updates when new reports change a nearby journey.' },
+      ],
+      workflowTitle: 'From a hazard report to a changed route',
+      workflow: [
+        'A citizen reports a hazard in five steps: what happened, where (a draggable pin), a photo, details and review.',
+        'The API stores the report as pending and returns at once. An assessment pipeline then runs in the background.',
+        'A vision model looks at the photo without being told the reported category. Open-Meteo rain from 6 hours before to 2 hours after is checked. Similar reports within 300 m and 2 hours from other contributors are counted.',
+        'The three sources are combined by rules, never averaged, into one of AI_SUPPORTED, COMMUNITY_CORROBORATED, INCONCLUSIVE, CONTRADICTED or NEEDS_REVIEW.',
+        'Journeys near the report are re-evaluated. A corroborated critical report can make a segment BLOCKED; a contradicted one can never block anything.',
+        'A report.assessed message goes out over WebSocket and the recommended route updates.',
+      ],
+      algorithms: [
+        { k: 'Segment decision', v: 'BLOCKED needs a credible (corroborated, or two independent) fresh critical report. UNCERTAIN covers any fresh hazard report, conflicting evidence or a lone critical report. CLEAR needs a fresh passable observation within 100 m. Everything else is UNKNOWN.' },
+        { k: 'Report freshness', v: 'Reports are fresh for 3 hours, aging up to 12 hours, then ignored as stale. Duplicates of a report in the same match set are ignored too.' },
+        { k: 'Three independent sources, combined by rules', v: 'Visual, weather and community assessments are separate signals. Thresholds (300 m, 2 hours, at least one independent other contributor) are environment variables, and anonymous reports are not counted as independent by default.' },
+      ],
+      decisions: [
+        { k: 'Unknown is not clear', v: 'No reports means conditions are unknown. The absence of evidence is never read as safety, and every recommendation carries its missing evidence.' },
+        { k: 'AI assessment is assistance, not verification', v: 'It is labelled that way in the UI, kept separate from community votes, and never authenticates a photo, its time or its location. Without a vision model the app uses a clearly labelled demo fallback.' },
+        { k: 'Pure decision functions', v: 'The segment decision, the report combination and the weather classification take plain data and do no I/O, so they are unit-tested without a database or network.' },
+        { k: 'Vector tiles from PostGIS', v: 'Martin serves road and underpass tiles straight from the database to MapLibre. The 3D view loads only when opened.' },
+      ],
+      challenges: [
+        { k: 'Honest recommendations from sparse data', v: 'Most places have no recent reports. The eligibility rules let a route with no reports win while disclosing that, instead of refusing to recommend anything.' },
+        { k: 'Testing without damaging real data', v: 'The integration and browser tests call /demo/reset, which deletes stored reports and photos. The README tells you to run them against a separate instance on port 8020.' },
+        { k: 'Uneven map data', v: 'Only buildings with a mapped height are drawn in 3D, roughly 2 in 100 across the city, so the 3D view is not a digital twin.' },
+      ],
+      build: [
+        { k: 'Backend', v: 'FastAPI and Pydantic with WebSocket updates, a PostGIS access layer, OSM import and SQL migrations, and a gazetteer for Bengaluru place search. Services cover routing, weather, history, underpasses, reports, verification, vision and simulation.' },
+        { k: 'Frontend', v: 'React 19, TypeScript, Vite and Tailwind, with MapLibre GL, GSAP and Framer Motion: trip planner, weather, flood and underpass views, a report flow, turn-by-turn navigation with a simulated GPS, a what-if simulator and an Explore in 3D mode.' },
+        { k: 'Infrastructure', v: 'Docker Compose for PostGIS, the Martin tile server and GraphHopper, plus an osmium import script.' },
+        { k: 'Tests', v: 'Eight backend unit-test files (decision engine, geo model, report verification, route eligibility, weather provenance and more), API, routing and simulation tests, and Playwright browser journeys.' },
+      ],
+      stack: [
+        { k: 'FastAPI', v: 'API and WebSockets' },
+        { k: 'PostGIS · Martin', v: 'spatial data and tiles' },
+        { k: 'GraphHopper', v: 'walking routes' },
+        { k: 'Open-Meteo', v: 'forecast and ERA5 history' },
+        { k: 'MapLibre GL', v: 'map and 3D view' },
+        { k: 'React + TypeScript', v: 'client' },
+      ],
+      status: {
+        built: ['Pedestrian-first route comparison with reasons', 'Weather, flood-history and underpass layers', 'Community report flow with AI-assisted assessment', 'Live turn-by-turn navigation with a simulated GPS', 'What-if simulator (heavy rain, closed underpass)', 'Explore in 3D with a 360° tour', 'Backend, API and browser test suites'],
+        partial: ['Vision analysis uses a labelled demo fallback unless a vision model is configured'],
+        planned: [],
+      },
+      limits: [
+        'Weather is a model grid estimate, not a measurement at a specific street.',
+        'Flood records mark places that flooded before. They do not predict flooding today.',
+        'Community reports are unverified unless corroborated, and the demo data is synthetic.',
+        'It is a hackathon prototype. The repository links no public deployment; it runs locally with Docker Compose.',
+      ],
+      learned: [
+        'How to model “we do not know” as a first-class state, so a recommendation can be useful and honest at once.',
+        'Keeping decision logic pure and separate from I/O makes a rules engine testable without a database.',
+        'Combining signals by explicit rules rather than a score makes it possible to explain why a report was or was not trusted.',
+        'Geospatial plumbing: segmenting road paths, spatial queries in PostGIS and serving vector tiles.',
+      ],
+      mine: 'The repository history is under my account: 39 commits covering the backend services, the PostGIS and GraphHopper infrastructure, the React frontend, the browser tests and the documentation.',
+      mineNote: 'The README credits Team Orbito Core and the history does not show how the work was divided between teammates, so I do not claim sole authorship.',
+    },
+  },
+
 ];
 
 /* Featured projects appear as folders, in this order. The rest appear under "More work". Order is editorial, not chronological. */
-export const featuredIds: Project['id'][] = ['orbit', 'voyageiq', 'retrieva', 'astra-chronus', 'nexability', 'interview-room'];
+export const featuredIds: Project['id'][] = ['orbit', 'voyageiq', 'retrieva', 'astra-chronus', 'nexability', 'mallehaadi'];
 export const moreIds: Project['id'][] = [];
 const byId = (id: Project['id']) => catalogue.find((p) => p.id === id)!;
 export const featured: Project[] = featuredIds.map(byId);
