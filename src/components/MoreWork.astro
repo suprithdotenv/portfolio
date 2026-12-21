@@ -1,0 +1,71 @@
+---
+import { more, archive, roleLabel } from '../data/site';
+---
+<section class="more" id="more-work" aria-labelledby="more-h">
+  <div class="wrap">
+    <div class="head">
+      <p class="chip" data-reveal>More work</p>
+      <h2 class="h2" id="more-h" data-words>Earlier steps,<br /><span class="tone">smaller builds.</span></h2>
+      <p class="lead" data-reveal>Projects that taught me something, but that are earlier, smaller or mostly someone else’s code. Each still has an honest case study.</p>
+    </div>
+
+    <ul class="cards">
+      {more.map((p) => (
+        <li class="card item" data-reveal>
+          <div class="top">
+            <span class:list={['role', `role-${p.role}`]}>{roleLabel[p.role]}</span>
+            <span class="yr mono">{p.year}</span>
+          </div>
+          <h3>{p.name}</h3>
+          <p class="cat">{p.caption}</p>
+          <p class="txt">{p.roleLine}</p>
+          <ul class="tag-list" aria-label={`${p.name} technologies`}>{p.deep.stack.slice(0, 4).map((s) => <li class="tag">{s.k}</li>)}</ul>
+          <div class="act">
+            <button type="button" class="deep" data-open={p.id} aria-haspopup="dialog">Read the case study <span aria-hidden="true">↗</span></button>
+            {p.links.map((l) => <a class="link-u" href={l.href} rel="noopener" target="_blank">{l.label}<span class="sr-only"> (opens in a new tab)</span> ↗</a>)}
+          </div>
+        </li>
+      ))}
+    </ul>
+
+    <h3 class="sub" data-reveal>Also on GitHub</h3>
+    <ul class="arch">
+      {archive.map((a) => (
+        <li data-reveal>
+          <div><b>{a.name}</b><span class="tag">{a.tag}</span></div>
+          <p>{a.what}</p>
+          <p class="lk">
+            {a.href && <a class="link-u" href={a.href} rel="noopener" target="_blank">Live<span class="sr-only"> {a.name} (opens in a new tab)</span> ↗</a>}
+            <a class="link-u" href={a.repo} rel="noopener" target="_blank">Source<span class="sr-only"> for {a.name} (opens in a new tab)</span> ↗</a>
+          </p>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+<style>
+  .more { background: var(--ground); padding-block: clamp(4rem, 8vw, 8rem); }
+  .head { display: grid; gap: 1.2rem; margin-bottom: clamp(2rem, 4vw, 4rem); }
+  .head .lead { max-width: 46ch; color: #2b2b2b; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: 0.8rem; }
+  .item { padding: 1.3rem; display: grid; gap: 0.7rem; align-content: start; }
+  .top { display: flex; justify-content: space-between; align-items: center; }
+  .role { font: 700 0.66rem var(--sans); letter-spacing: 0.04em; text-transform: uppercase; padding: 0.28rem 0.55rem; border-radius: 3px; background: var(--ink); color: #fff; }
+  .role-team { background: var(--accent-ui); }
+  .role-contribution { background: var(--tone); }
+  .yr { color: var(--tone); }
+  h3 { font-size: clamp(1.5rem, 2.4vw, 2.2rem); font-weight: 760; letter-spacing: -0.04em; line-height: 1; }
+  .cat { color: var(--tone); font-size: 0.85rem; font-weight: 600; }
+  .txt { font-size: 0.95rem; line-height: 1.5; max-width: 44ch; }
+  .act { display: flex; flex-wrap: wrap; gap: 0.6rem 1.2rem; align-items: center; margin-top: 0.4rem; font-size: 0.85rem; }
+  .deep { display: inline-flex; gap: 0.6rem; align-items: center; padding: 0.6rem 0.9rem; border-radius: 6px; background: var(--ink); color: #fff; font-weight: 650; font-size: 0.85rem; transition: background 0.3s var(--ease); }
+  .deep:hover { background: var(--accent-ui); }
+  .sub { margin: clamp(2.5rem, 5vw, 4.5rem) 0 1rem; font-size: 0.8rem; font-weight: 650; text-transform: uppercase; letter-spacing: 0.04em; color: var(--tone); }
+  .arch { display: grid; }
+  .arch li { display: grid; grid-template-columns: minmax(12rem, 0.5fr) 1fr auto; gap: 1rem 2rem; align-items: baseline; padding: 1rem 0; border-top: 1px solid var(--rule); }
+  .arch li > div { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: baseline; }
+  .arch b { font-size: 1.05rem; letter-spacing: -0.02em; }
+  .arch p { font-size: 0.92rem; line-height: 1.45; max-width: 60ch; }
+  .lk { display: flex; gap: 1rem; font-size: 0.85rem; }
+  @media (max-width: 760px) { .arch li { grid-template-columns: 1fr; gap: 0.4rem; } }
+</style>

@@ -928,8 +928,8 @@ const catalogue: Project[] = [
 ];
 
 /* Featured projects appear as folders, in this order. The rest appear under "More work". Order is editorial, not chronological. */
-export const featuredIds: Project['id'][] = ['orbit', 'voyageiq', 'retrieva', 'outreach-studio', 'nexability', 'mallehaadi'];
-export const moreIds: Project['id'][] = [];
+export const featuredIds: Project['id'][] = ['voyageiq', 'orbit', 'mallehaadi', 'retrieva', 'nexability', 'outreach-studio'];
+export const moreIds: Project['id'][] = ['yapp', 'interview-room', 'astra-chronus'];
 const byId = (id: Project['id']) => catalogue.find((p) => p.id === id)!;
 export const featured: Project[] = featuredIds.map(byId);
 export const more: Project[] = moreIds.map(byId);
@@ -960,44 +960,50 @@ export const skillGroups: SkillGroup[] = [
     id: 'languages', title: 'Languages', blurb: 'What the code is written in.',
     skills: [
       { name: 'Java', evidence: 'Yapp backend (59 Java classes) and VoyageIQ version 1', projects: ['yapp', 'voyageiq'] },
-      { name: 'Python', evidence: 'FastAPI backends for NexAbility, Retrieva and VoyageIQ', projects: ['voyageiq', 'nexability', 'retrieva'] },
-      { name: 'JavaScript', evidence: 'React clients: Yapp, NexAbility, AR/VR Hub', projects: ['yapp', 'nexability'] },
-      { name: 'TypeScript', evidence: 'VoyageIQ dashboard, Accessible Interview Room', projects: ['voyageiq', 'interview-room'] },
-      { name: 'SQL', evidence: 'PostgreSQL and pgvector queries, JPA and SQLAlchemy models', projects: ['nexability', 'retrieva', 'yapp'] },
+      { name: 'Python', evidence: 'FastAPI backends for NexAbility, Retrieva, VoyageIQ, ORBIT and MalleHaadi', projects: ['voyageiq', 'nexability', 'retrieva', 'orbit', 'mallehaadi'] },
+      { name: 'JavaScript', evidence: 'React clients (Yapp, NexAbility) and the Express + vanilla JS app Outreach Studio', projects: ['yapp', 'nexability', 'outreach-studio'] },
+      { name: 'TypeScript', evidence: 'VoyageIQ dashboard, Accessible Interview Room, ORBIT’s Next.js UI, MalleHaadi’s React app', projects: ['voyageiq', 'interview-room', 'orbit', 'mallehaadi'] },
+      { name: 'SQL', evidence: 'PostgreSQL and pgvector queries, JPA and SQLAlchemy models, Supabase schema with RLS policies', projects: ['nexability', 'retrieva', 'yapp', 'orbit', 'mallehaadi', 'outreach-studio'] },
       { name: 'C++', evidence: 'Data-structure solutions in TUF-Solutions', projects: [] },
     ],
   },
   {
     id: 'backend', title: 'Backend engineering', blurb: 'APIs, auth and real-time.',
     skills: [
-      { name: 'FastAPI', evidence: 'NexAbility, Retrieva, VoyageIQ, Order-Flow', projects: ['nexability', 'retrieva', 'voyageiq'] },
+      { name: 'FastAPI', evidence: 'NexAbility, Retrieva, VoyageIQ, ORBIT, MalleHaadi and Order-Flow', projects: ['nexability', 'retrieva', 'voyageiq', 'orbit', 'mallehaadi'] },
       { name: 'Spring Boot', evidence: 'Yapp, VoyageIQ version 1', projects: ['yapp', 'voyageiq'] },
-      { name: 'REST APIs', evidence: 'Every backend above exposes a documented REST surface', projects: ['voyageiq', 'nexability', 'retrieva', 'yapp'] },
-      { name: 'WebSockets + STOMP', evidence: 'Yapp: JWT-checked STOMP over SockJS', projects: ['yapp'] },
+      { name: 'REST APIs', evidence: 'Every backend above exposes a documented REST surface', projects: ['voyageiq', 'nexability', 'retrieva', 'yapp', 'orbit', 'mallehaadi', 'outreach-studio'] },
+      { name: 'WebSockets + STOMP', evidence: 'Yapp: JWT-checked STOMP over SockJS. MalleHaadi: live report and journey updates', projects: ['yapp', 'mallehaadi'] },
       { name: 'JWT authentication', evidence: 'Yapp (stateless sessions), NexAbility (access + refresh)', projects: ['yapp', 'nexability'] },
       { name: 'Argon2 + OAuth + OTP', evidence: 'NexAbility sign-in: Argon2 hashing, Google OAuth, email OTP', projects: ['nexability'] },
       { name: 'Spring Security', evidence: 'Yapp: two ordered security filter chains', projects: ['yapp'] },
+      { name: 'Express (Node.js)', evidence: 'Outreach Studio API: leads, sequences, a guarded send pipeline, webhooks and a cron endpoint', projects: ['outreach-studio'] },
     ],
   },
   {
     id: 'data', title: 'Databases & data', blurb: 'Where state lives.',
     skills: [
-      { name: 'PostgreSQL', evidence: 'NexAbility (Neon) and Retrieva', projects: ['nexability', 'retrieva'] },
+      { name: 'PostgreSQL', evidence: 'NexAbility (Neon), Retrieva, MalleHaadi (PostGIS), Outreach Studio (Supabase)', projects: ['nexability', 'retrieva', 'mallehaadi', 'outreach-studio'] },
       { name: 'pgvector', evidence: 'Vector similarity in NexAbility and Retrieva', projects: ['nexability', 'retrieva'] },
       { name: 'SQLAlchemy', evidence: 'NexAbility, Retrieva, Order-Flow', projects: ['nexability', 'retrieva'] },
-      { name: 'Alembic', evidence: 'Migrations in NexAbility and Order-Flow', projects: ['nexability'] },
+      { name: 'Alembic', evidence: 'Migrations in NexAbility, ORBIT and Order-Flow', projects: ['nexability', 'orbit'] },
       { name: 'JPA', evidence: 'Yapp entities and repositories', projects: ['yapp'] },
       { name: 'Object storage', evidence: 'Supabase (NexAbility), Cloudinary (Yapp)', projects: ['nexability', 'yapp'] },
+      { name: 'PostGIS', evidence: 'MalleHaadi: spatial queries, OSM import and vector tiles', projects: ['mallehaadi'] },
+      { name: 'Supabase (Auth + RLS)', evidence: 'Outreach Studio: per-user Row Level Security with the user’s own JWT', projects: ['outreach-studio'] },
     ],
   },
   {
     id: 'systems', title: 'Systems & infrastructure', blurb: 'Shipping and keeping it working.',
     skills: [
       { name: 'Git + GitHub', evidence: 'All repositories, with pull-request review', projects: [] },
-      { name: 'Docker', evidence: 'Dockerfiles in Yapp and the Accessible Interview Room', projects: ['yapp'] },
-      { name: 'GitHub Actions', evidence: 'Backend CI in NexAbility and the Interview Room', projects: ['nexability'] },
-      { name: 'pytest', evidence: 'Test suites in VoyageIQ, NexAbility, Order-Flow and Astra Chronus', projects: ['voyageiq', 'nexability', 'astra-chronus'] },
-      { name: 'Vercel + Render', evidence: 'Yapp and AR/VR Hub on Vercel; Interview Room on Render', projects: ['yapp'] },
+      { name: 'Docker', evidence: 'Dockerfiles in Yapp, ORBIT and the Accessible Interview Room; Docker Compose in MalleHaadi', projects: ['yapp', 'interview-room', 'orbit', 'mallehaadi'] },
+      { name: 'GitHub Actions', evidence: 'Backend CI in NexAbility and the Interview Room', projects: ['nexability', 'interview-room'] },
+      { name: 'pytest', evidence: 'Test suites in VoyageIQ, NexAbility, ORBIT, MalleHaadi, Order-Flow and Astra Chronus', projects: ['voyageiq', 'nexability', 'astra-chronus', 'orbit', 'mallehaadi'] },
+      { name: 'Vercel + Render', evidence: 'Yapp, AR/VR Hub and Outreach Studio on Vercel; Interview Room on Render', projects: ['yapp', 'interview-room', 'outreach-studio'] },
+      { name: 'Kubernetes + Prometheus + Loki + Jaeger', evidence: 'ORBIT: kind cluster, observability manifests, a read-only proxy and least-privilege RBAC', projects: ['orbit'] },
+      { name: 'Playwright', evidence: 'End-to-end suites in ORBIT and MalleHaadi', projects: ['orbit', 'mallehaadi'] },
+      { name: 'Node test runner', evidence: 'Outreach Studio: 76 tests with node:test and supertest', projects: ['outreach-studio'] },
     ],
   },
   {
@@ -1010,19 +1016,25 @@ export const skillGroups: SkillGroup[] = [
       { name: 'OCR', evidence: 'Retrieva: Tesseract fallback for scanned pages', projects: ['retrieva'] },
       { name: 'Semantic search', evidence: 'MiniLM and E5 embeddings in Retrieva and NexAbility', projects: ['retrieva', 'nexability'] },
       { name: 'Cross-encoder reranking', evidence: 'Retrieva’s second-stage reranker', projects: ['retrieva'] },
-      { name: 'NumPy', evidence: 'VoyageIQ, Retrieva and NexAbility data code', projects: ['voyageiq'] },
+      { name: 'NumPy', evidence: 'VoyageIQ data code', projects: ['voyageiq'] },
+      { name: 'MAD + EWMA anomaly detection', evidence: 'ORBIT: robust z-scores, trend confirmation and traffic-floor guards', projects: ['orbit'] },
+      { name: 'LLM integration', evidence: 'Gemini in ORBIT, Claude and Groq in Outreach Studio, an optional vision model in MalleHaadi, always behind a check or a human', projects: ['orbit', 'outreach-studio', 'mallehaadi'] },
+      { name: 'Geospatial routing', evidence: 'VoyageIQ’s ocean graph and MalleHaadi’s GraphHopper walking routes', projects: ['voyageiq', 'mallehaadi'] },
     ],
   },
   {
     id: 'frontend', title: 'Frontend & interaction', blurb: 'What people actually touch.',
     skills: [
-      { name: 'React', evidence: 'Five frontends, including NexAbility, Yapp and the VoyageIQ dashboard', projects: ['nexability', 'yapp', 'voyageiq', 'interview-room'] },
-      { name: 'Tailwind CSS', evidence: 'Interview Room, VoyageIQ dashboard, AR/VR Hub', projects: ['voyageiq', 'interview-room'] },
+      { name: 'React', evidence: 'Several frontends, including NexAbility, Yapp, ORBIT’s Next.js UI, MalleHaadi and the VoyageIQ dashboard', projects: ['nexability', 'yapp', 'voyageiq', 'interview-room', 'orbit', 'mallehaadi'] },
+      { name: 'Tailwind CSS', evidence: 'Interview Room, VoyageIQ dashboard, MalleHaadi, ORBIT', projects: ['voyageiq', 'interview-room', 'mallehaadi', 'orbit'] },
       { name: 'Three.js / R3F', evidence: 'AR/VR Hub 3D site; the Interview Room’s signing avatar', projects: ['interview-room'] },
-      { name: 'GSAP + Framer Motion', evidence: 'AR/VR Hub site; GSAP runs this portfolio', projects: [] },
+      { name: 'GSAP + Framer Motion', evidence: 'MalleHaadi’s frontend; GSAP runs this portfolio', projects: ['mallehaadi'] },
       { name: 'WebRTC + Web Speech', evidence: 'Accessible Interview Room: live captions and call', projects: ['interview-room'] },
       { name: 'Leaflet', evidence: 'VoyageIQ map dashboard', projects: ['voyageiq'] },
       { name: 'Astro + Vite', evidence: 'Vite in the React apps; Astro builds this site', projects: [] },
+      { name: 'Next.js', evidence: 'ORBIT web UI (Next.js 16, React 19)', projects: ['orbit'] },
+      { name: 'MapLibre GL', evidence: 'MalleHaadi map, 3D view and vector tiles', projects: ['mallehaadi'] },
+      { name: 'Vanilla JS (no build step)', evidence: 'Outreach Studio SPA with a hash router and a strict CSP', projects: ['outreach-studio'] },
     ],
   },
 ];
@@ -1060,11 +1072,10 @@ export const involvement: Involvement[] = [
   },
 ];
 
-/** The same twelve words as `tickerWords`, grouped by what they are (no new claims). */
+/** Technologies used across the featured projects, grouped by what they are. Every item appears in a project's stack. */
 export const tickerGroups: { label: string; items: string[] }[] = [
-  { label: 'Languages', items: ['Java', 'Python'] },
-  { label: 'Backend', items: ['Spring Boot', 'FastAPI', 'PostgreSQL', 'WebSockets', 'Docker'] },
-  { label: 'Frontend', items: ['React', 'Three.js'] },
-  { label: 'Methods', items: ['Dijkstra', 'RAG', 'Kalman filters'] },
+  { label: 'Languages', items: ['Java', 'Python', 'TypeScript', 'JavaScript'] },
+  { label: 'Backend and data', items: ['FastAPI', 'Spring Boot', 'Express', 'PostgreSQL', 'PostGIS', 'Supabase', 'WebSockets', 'Docker'] },
+  { label: 'Frontend', items: ['React', 'Next.js', 'MapLibre', 'Three.js'] },
+  { label: 'Methods', items: ['Dijkstra', 'RAG', 'Anomaly detection', 'Kalman filters'] },
 ];
-export const tickerWords = ['Java', 'Python', 'Spring Boot', 'FastAPI', 'React', 'PostgreSQL', 'WebSockets', 'Docker', 'Dijkstra', 'RAG', 'Kalman filters', 'Three.js'];
