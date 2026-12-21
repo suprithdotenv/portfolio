@@ -825,10 +825,110 @@ const catalogue: Project[] = [
     },
   },
 
+  /* ------------------------------------------------------ OUTREACH STUDIO */
+  {
+    id: 'outreach-studio',
+    name: 'Outreach Studio',
+    caption: 'Outreach with a human in the loop',
+    headline: 'Automation with a brake.|Nothing sends unreviewed.',
+    year: '2026',
+    chapter: 'Full-stack with guardrails',
+    when: 'Repository activity 11 to 12 Dec 2026 · 9 commits',
+    role: 'solo',
+    roleLine: 'Solo project. All 9 commits are from my accounts.',
+    visual: 'shots',
+    shots: [
+      { file: 'outreach-queue.png', alt: 'The review queue in Outreach Studio (shown under its product name, Reachwise): four template email drafts waiting for review, and one opened with its recipient, subject, body and an automated “Safety pass” result.' },
+    ],
+    simple: {
+      problem: 'Cold outreach tools make it easy to send many messages and hard to keep them honest, polite and lawful. Mistakes are sent before anyone reads them.',
+      does: 'Outreach Studio (the product is named Reachwise) scores leads against a target audience, drafts personalised messages, runs a safety check on each one, and sends nothing until a person approves it. Follow-ups, unsubscribes and daily limits are enforced on the server.',
+    },
+    note: 'Screenshot of the app running locally in its dev mode on 21 December 2026 with fictional leads. The drafts are the labelled “Template draft” fallback, not AI output.',
+    links: [
+      { label: 'Open the live app', href: 'https://outreach-studio-nine.vercel.app' },
+      { label: 'Source on GitHub', href: 'https://github.com/suprithdotenv/outreach-studio' },
+    ],
+    deep: {
+      kicker: 'Express · Supabase · Row Level Security',
+      motivation:
+        'To build a full application where the interesting work is the guardrails rather than the generation: every message is checked, approved by a person, and blocked if it breaks a rule, with those rules enforced on the server so the interface cannot bypass them.',
+      flowTitle: 'Follow one email',
+      flow: [
+        { id: 'leads', label: 'Leads', sub: 'manual or CSV import', detail: 'Leads come from manual entry or a CSV import with a preview step, column mapping and de-duplication by lower-cased email, up to 2,000 rows. There is no scraping or enrichment source.' },
+        { id: 'score', label: 'ICP score', sub: 'deterministic, 0 to 100', detail: 'Keyword overlap between the target audience and the lead, weighted job title 40, industry 25, location 20 and company type 15. At 60 or more a lead is suggested as qualified and under 30 as unqualified. It is rule-based, not machine learning.' },
+        { id: 'draft', label: 'Draft', sub: 'Claude · Groq · template', detail: 'A message is drafted with Claude if an API key is set, otherwise Groq, otherwise a fixed template that is labelled “Template (not AI)”.' },
+        { id: 'safety', label: 'Safety check', sub: 'rules, then optional LLM review', detail: 'Eight rule categories (abusive language, threats, discrimination, harassment, manipulation, misleading claims, unsupported personal claims, unprofessional tone) are matched first. An LLM review is added when a key is set. A FAIL cannot be approved or sent.' },
+        { id: 'approve', label: 'Human approval', sub: 'review queue', detail: 'A person edits, approves or rejects each draft in the review queue. Editing re-validates and resets approval to pending.' },
+        { id: 'send', label: 'Guarded send', sub: 'Resend or mailto fallback', detail: 'Before any send the server re-checks approval and safety, the lead’s status, the suppression list, the daily limit, the send window, and the sender profile. Each email carries a physical address and one-click unsubscribe headers.' },
+        { id: 'followup', label: 'Follow-ups', sub: 'daily cron', detail: 'A Vercel cron runs once a day, sends the next step of each due sequence only if that step is approved and still passes, and stops when a lead replies, unsubscribes or is marked do-not-contact.' },
+      ],
+      workflowTitle: 'From a CSV row to a sent email',
+      workflow: [
+        'Import a CSV. The preview shows the column mapping, duplicates and invalid rows before anything is created.',
+        'Leads are scored against the campaign’s audience and a campaign with up to five steps is created.',
+        'Drafts are generated, then validated by the safety rules (and an LLM reviewer if configured).',
+        'A person reviews each draft in the queue. FAIL drafts cannot be approved until edited.',
+        'On send, the server re-validates and applies the guards. Without an email provider key it returns a mailto link instead and records the send only when you confirm it.',
+        'Replies, bounces and unsubscribes stop the sequence and add the address to the suppression list.',
+      ],
+      algorithms: [
+        { k: 'ICP lead scoring', v: 'score = 100 × Σ(weight × token overlap) ÷ Σ(weights of fields the audience defines). Fields the audience leaves blank do not count against the lead.' },
+        { k: 'Safety validation', v: 'Pattern rules with severities flag claims such as guarantees, urgency pressure, or implying a previous meeting that did not happen. The result is PASS or FAIL with the issue, severity and a suggested fix.' },
+        { k: 'Send-window and daily-limit checks', v: 'Both are evaluated in the user’s own time zone using Intl.DateTimeFormat, including windows that cross midnight.' },
+      ],
+      decisions: [
+        { k: 'Row Level Security with the user’s own token', v: 'The browser sends the user’s Supabase JWT, and the server forwards it to Supabase so RLS applies on every normal route.' },
+        { k: 'A narrow trust boundary for the service-role key', v: 'The key that bypasses RLS is read in one file, imported only by the cron, unsubscribe and webhook routes. Each is gated by a secret or signature (a bearer secret, an HMAC-signed unsubscribe token, or a Svix signature) and scopes writes by user.' },
+        { k: 'Safety enforced server-side', v: 'Approve and send re-validate the message, so a modified client cannot approve a FAIL.' },
+        { k: 'No build step in the browser', v: 'The frontend is vanilla ES modules and CSS under a strict CSP with no inline scripts. All rendered data goes through an auto-escaping html tag, and a test forbids raw innerHTML elsewhere.' },
+        { k: 'Honest fallbacks', v: 'With no email key it hands over a mailto link, and with no LLM key it labels drafts as templates. Nothing pretends to have sent or generated.' },
+      ],
+      challenges: [
+        { k: 'Cron limits on a free plan', v: 'Vercel Hobby runs a cron once a day with short function limits, so a run processes a capped batch (100 enrolments, 20 seconds) and a campaign send window only works if the daily run falls inside it. The campaign editor warns about this.' },
+        { k: 'Duplicate sends', v: 'A send that crashes mid-flight leaves the message as queued. It can be claimed again after 15 minutes or reset manually. If the provider had already delivered it, a duplicate is possible.' },
+        { k: 'Testing without real services', v: 'Database behaviour is tested against an in-memory stand-in with mocked Resend. RLS policies and real provider payloads still need a manual smoke test on a live project.' },
+      ],
+      build: [
+        { k: 'Backend', v: 'Express on Node, packaged as a Vercel serverless function, with Supabase (Postgres and Auth). Routes cover leads, campaigns, sequences, enrolments, messages, the review queue, analytics, suppressions, a public unsubscribe page and webhooks.' },
+        { k: 'Frontend', v: 'A single-page app in vanilla JavaScript with a hash router: dashboard, leads, a kanban pipeline, campaigns, review queue, replies, analytics, settings and a Ctrl+K command palette.' },
+        { k: 'Database', v: 'SQL schema and an idempotent migration with indexes, RLS policies, compliance triggers and grants.' },
+        { k: 'Tests', v: '76 tests with Node’s built-in test runner and supertest. All passed when I ran them on 21 December 2026.' },
+      ],
+      stack: [
+        { k: 'Express (Node)', v: 'API' },
+        { k: 'Supabase', v: 'Postgres, Auth, RLS' },
+        { k: 'Vanilla JS', v: 'no-build frontend' },
+        { k: 'Resend', v: 'optional email sending' },
+        { k: 'Anthropic · Groq', v: 'optional drafting' },
+        { k: 'Vercel', v: 'hosting and cron' },
+      ],
+      status: {
+        built: ['Lead import, scoring and a kanban pipeline', 'Multi-step email sequences with a daily cron', 'Rule-based safety checks with optional LLM review', 'Review queue with server-enforced approval', 'Unsubscribe, suppression, daily limits and send windows', 'Analytics and a command palette', 'Live deployment on Vercel'],
+        partial: ['Inbound reply detection needs Resend inbound mail and DNS setup, otherwise replies are marked by hand'],
+        planned: [],
+      },
+      limits: [
+        'LinkedIn output is copy-ready drafts only. The app does not scrape or automate LinkedIn.',
+        'Billing is not enabled, and the pricing shown on the landing page is presentational.',
+        'Safety validation is heuristic and can miss problems or flag harmless text, so a person must review every message.',
+        'Single-user accounts only, and the in-memory rate limit is best-effort across serverless instances.',
+        'Deliverability and legal compliance (SPF, DKIM, DMARC, CAN-SPAM, GDPR) remain the sender’s responsibility.',
+      ],
+      learned: [
+        'Where to put a security boundary: scoping a powerful key to three gated routes, and using RLS for everything else.',
+        'Server-side enforcement beats interface checks. The UI helps, but the server is the thing that must refuse.',
+        'Designing for the constraint of a serverless host (a once-a-day cron, short functions) rather than pretending it away.',
+        'Writing the limitations down early. The README lists what is not covered, which also shows what to test next.',
+      ],
+      mine: 'Sole author. All 9 commits are from my accounts, covering the API, the database schema and migration, the frontend, the safety and sequencing logic, the tests and the Vercel deployment.',
+    },
+  },
+
 ];
 
 /* Featured projects appear as folders, in this order. The rest appear under "More work". Order is editorial, not chronological. */
-export const featuredIds: Project['id'][] = ['orbit', 'voyageiq', 'retrieva', 'astra-chronus', 'nexability', 'mallehaadi'];
+export const featuredIds: Project['id'][] = ['orbit', 'voyageiq', 'retrieva', 'outreach-studio', 'nexability', 'mallehaadi'];
 export const moreIds: Project['id'][] = [];
 const byId = (id: Project['id']) => catalogue.find((p) => p.id === id)!;
 export const featured: Project[] = featuredIds.map(byId);
