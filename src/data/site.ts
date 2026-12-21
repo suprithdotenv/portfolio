@@ -632,15 +632,15 @@ const catalogue: Project[] = [
     roleLine: 'A team project.',
     visual: 'shots',
     shots: [
-      { file: 'orbit-command-center.png', alt: 'The Command Center page: an active critical incident where Payment is failing and one other service is affected, above a service dependency map.' },
-      { file: 'orbit-incident.png', alt: 'An incident page for a failing cart service, with a five-stage progress line, grouped alerts and the rule that fired for each.' },
+      { file: 'orbit-overview.webp', alt: 'The ORBIT Overview page: system health, one critical open incident called Alerts around Cart with its alerting services and evidence counts, and a dependency map of the twelve demo-shop services.' },
+      { file: 'orbit-incident.webp', alt: 'An ORBIT incident page for the cart service with a seven-step case timeline, a dependency map, and a panel for choosing which evidence sources to send to Gemini, with banners saying Gemini is blocked and the scenario is simulated.' },
+      { file: 'orbit-evidence.webp', alt: 'The ORBIT Evidence page: a timeline and a stream of ten numbered evidence records from metrics, logs, traces and cluster events, with the selected record’s full detail on the right.' },
     ],
     simple: {
       problem: 'When one microservice fails, an engineer has to dig through metrics, logs, traces and cluster events to find out why. An AI can summarise that quickly, but it can also state a cause the data never showed.',
       does: 'ORBIT watches a demo shop (Google’s Online Boutique on a local Kubernetes cluster), turns anomalies into incidents, gathers redacted evidence, lets an AI model propose root causes, and checks each claim against the stored evidence. An engineer makes the decisions.',
     },
-    note: 'Screenshots of the running dashboard, taken from the repository’s verification folder on 7 and 8 December 2026. The interface was named TRACE then and was renamed ORBIT later.',
-    links: [{ label: 'ORBIT on GitHub', href: 'https://github.com/suprithdotenv/microservices-root-cause-analysis' }],
+    note: 'Screenshots of the current ORBIT interface, run locally from the repository against a simulated cart-service failure. No cluster or Gemini key was connected, and the app labels the records as synthetic on screen.',    links: [{ label: 'ORBIT on GitHub', href: 'https://github.com/suprithdotenv/microservices-root-cause-analysis' }],
     deep: {
       kicker: 'Observability · anomaly detection · evidence-checked AI',
       motivation:

@@ -58,8 +58,8 @@ const chapters = [['over', 'Overview'], ['arch', 'Architecture'], ['flow', 'Work
           )}
           {p.visual === 'shots' && p.shots && (
             <div class="shot">
-              <div class:list={['shots', { multi: p.shots.length > 1 }]}>
-                {p.shots.map((sh) => <Picture src={shot(sh.file)} alt={sh.alt} formats={['avif', 'webp']} widths={[720, 1200]} sizes={p.shots!.length > 1 ? '(max-width: 900px) 94vw, 600px' : '(max-width: 900px) 94vw, 1000px'} loading="lazy" decoding="async" />)}
+              <div class:list={['shots', { multi: p.shots.length > 1, three: p.shots.length === 3 }]}>
+                {p.shots.map((sh) => <Picture src={shot(sh.file)} alt={sh.alt} formats={['avif', 'webp']} widths={[720, 1200]} sizes={p.shots!.length > 1 ? '(max-width: 900px) 94vw, 1000px' : '(max-width: 900px) 94vw, 1000px'} loading="lazy" decoding="async" />)}
               </div>
               <p class="note">{p.note}</p>
             </div>
@@ -195,6 +195,10 @@ const chapters = [['over', 'Overview'], ['arch', 'Architecture'], ['flow', 'Work
   .radar-wrap { background: var(--surface); padding: 8px; border-radius: var(--radius); }
   .vqv svg { width: 100%; background: #f0f0f0; border-radius: 3px; }
   .shot :global(img) { width: 100%; border-radius: 3px; background: #f0f0f0; }
+  .shots.three { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .shots.three :global(picture:first-child) { grid-column: 1 / -1; }
+  .shots.three :global(picture:first-child img) { aspect-ratio: 16 / 7; }
+  @media (max-width: 700px) { .shots.three { grid-template-columns: 1fr; } }
   .shots.multi :global(img) { aspect-ratio: 3 / 2; object-fit: cover; object-position: top left; }
   .vqv .note, .shot .note { padding: 0.7rem 0.3rem 0.3rem; }
   .radar { position: relative; background: var(--ink); padding: 0; }
