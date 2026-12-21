@@ -71,6 +71,7 @@ const chapters = [['over', 'Overview'], ['arch', 'Architecture'], ['flow', 'Work
             <div><h3 class="h3">The <span class="tone">problem</span></h3><p class="body-t">{p.simple.problem}</p></div>
             <div><h3 class="h3">Why I <span class="tone">built it</span></h3><p class="body-t">{p.deep.motivation}</p></div>
           </div>
+          {p.deep.mine && (
           <div class="mine">
             <p class="chip">My part</p>
             <p class="mine-t">{p.deep.mine}</p>
@@ -81,6 +82,7 @@ const chapters = [['over', 'Overview'], ['arch', 'Architecture'], ['flow', 'Work
               </dl>
             )}
           </div>
+          )}
         </section>
 
         <section class="dd-sec dd-arch on-dark wrap" id={`${p.id}-arch`} data-flow>

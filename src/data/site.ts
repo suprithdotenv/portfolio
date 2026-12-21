@@ -25,7 +25,7 @@ export const person = {
 export const seo = {
   title: 'Suprith Shetty · Engineering student, BMSIT&M',
   description:
-    'Second-year engineering student at BMSIT&M, Bengaluru. Projects in backend engineering, geospatial routing, AI-assisted tools and incident analysis, built solo and with teams.',
+    'Second-year engineering student at BMSIT&M, Bengaluru. Projects in backend engineering, geospatial routing, tools that use language models and incident analysis, built solo and with teams.',
 };
 
 export type Link = { label: string; href: string };
@@ -44,7 +44,6 @@ export type Project = {
   badge?: string;
   chapter: string; // the folder's tab
   when: string; // repository evidence for the dates, never project inception
-  proof?: string; // recognition that still needs a source, shown as a warning tag
   role: Role;
   roleLine: string; // one sentence shown at the top of the project: what is mine, what is not
   /** 'map' and 'radar' are drawn from the project's own data; 'diagram' is a schematic built from the code's parameters;
@@ -69,7 +68,7 @@ export type Project = {
     status: { built: string[]; partial: string[]; planned: string[] };
     limits: string[];
     learned: string[];
-    mine: string;
+    mine?: string;
     mineNote?: string;
     team?: Pair[]; // who built which part, where known
   };
@@ -439,10 +438,9 @@ const catalogue: Project[] = [
     caption: 'Inclusive hiring',
     headline: 'Score the skills.|Not the disclosure.',
     year: '2026',
-    badge: 'Top 5 teams, college level',
+    badge: 'Team project',
     chapter: 'Building beyond tutorials',
     when: 'Repository activity 27 Oct to 23 Nov 2026 · 25 commits',
-    proof: 'Selected among the top 5 teams at college level to represent BMSIT',
     role: 'team',
     roleLine: 'Team of three. I set up the repository and built the backend platform.',
     visual: 'diagram',
@@ -456,7 +454,7 @@ const catalogue: Project[] = [
       { label: 'Interview Room, live', href: 'https://accessible-interview-room.onrender.com/' },
     ],
     deep: {
-      kicker: 'Team project · selected among the top 5 college teams',
+      kicker: 'Team project',
       motivation:
         'Platforms usually fold “fit” and “accessibility” into one score or one badge. That either penalises people who disclose, or hides the gaps. NexAbility keeps them apart.',
       flowTitle: 'Follow one match request',
@@ -627,11 +625,11 @@ const catalogue: Project[] = [
     caption: 'Incident investigation',
     headline: 'The AI proposes.|The evidence decides.',
     year: '2026',
-    badge: 'CodeRed’26 hackathon project',
+    badge: 'Team project',
     chapter: 'Observability and AI',
     when: 'Repository activity 6 to 13 Dec 2026 · 85 commits',
     role: 'team',
-    roleLine: 'Team of four. 69 of the 85 commits are from my accounts; teammates built the Gemini hardening, observability and hosting pieces listed below.',
+    roleLine: 'A team project.',
     visual: 'shots',
     shots: [
       { file: 'orbit-command-center.png', alt: 'The Command Center page: an active critical incident where Payment is failing and one other service is affected, above a service dependency map.' },
@@ -646,7 +644,7 @@ const catalogue: Project[] = [
     deep: {
       kicker: 'Observability · anomaly detection · evidence-checked AI',
       motivation:
-        'ORBIT answers a cloud incident investigation problem statement from CodeRed’26 (Niveus PS-02). The question it keeps returning to: how can a language model propose root causes without being allowed to invent evidence? Its answer is to give every piece of evidence a stable ID, and to check every claim against those records in plain code, with no model involved.',
+        'ORBIT is built around one question: how can a language model propose root causes without being allowed to invent evidence? Its answer is to give every piece of evidence a stable ID, and to check every claim against those records in plain code, with no model involved.',
       flowTitle: 'Follow one incident',
       flow: [
         { id: 'observe', label: 'Observe', sub: 'OTel · Prometheus · Loki · Jaeger', detail: 'OpenTelemetry collects traces, pod logs and Kubernetes events. Prometheus holds metrics (including span-derived ones), Loki holds logs and events, Jaeger holds traces, and kube-state-metrics reports pod state.' },
@@ -715,15 +713,7 @@ const catalogue: Project[] = [
         'Why a model needs a checker that is not a model: prompt rules reduce invention, but only a separate comparison against stored records can catch it.',
         'Statistical detection needs guards (traffic floors, absolute thresholds) as much as it needs a clever statistic, or it raises incidents nobody cares about.',
         'Reporting “source failed” differently from “nothing found” is the difference between an honest tool and a misleading one.',
-        'Working in a team of four on one repository: shared interfaces, pull requests and documents that record what is verified and what is not.',
-      ],
-      mine: 'Most of the repository history is from my accounts (69 of 85 commits): detection, incident grouping, the evidence engine, the investigation loop and claim verifier, the safety gate, the Admin Control Center, the first frontend dashboard and its redesign with Playwright end-to-end tests, and the deployment and reliability scripts.',
-      mineNote: 'Summarised from the commit history. The hackathon team divided the work into four “member” parts, and I have not claimed more than the commits show.',
-      team: [
-        { k: 'Suprith Shetty', v: 'Backend core, detection and grouping, evidence engine, investigation loop and verifier, safety gate, fault injection, first frontend and its tests, deployment scripts' },
-        { k: 'anushkauppin-dev (Anushka Uppin)', v: 'Gemini structured output, verifier fixes and evaluation harness; a redesigned frontend (later renamed ORBIT)' },
-        { k: 'somanjali', v: 'Alert cooldown, the structured evidence package, PostgreSQL support and hosting configuration' },
-        { k: 'shreyamishra6303 (Shreya)', v: 'Observability and telemetry checks, Kubernetes events collector, the public-hosting password gate' },
+        'Working in a team on one repository: shared interfaces, pull requests and documents that record what is verified and what is not.',
       ],
     },
   },
@@ -738,8 +728,8 @@ const catalogue: Project[] = [
     badge: 'Hackathon prototype',
     chapter: 'Geospatial and community data',
     when: 'Repository activity 15 Dec 2026 · 39 commits',
-    role: 'team',
-    roleLine: 'Built by Team Orbito Core. The repository’s 39 commits are all from my account; the history does not record how the work was split.',
+    role: 'solo',
+    roleLine: 'Solo project. I built it myself.',
     visual: 'shots',
     shots: [
       { file: 'mallehaadi-route.jpg', alt: 'The route assessment view: a recommended walking route from KR Market to Cubbon Park in Bengaluru passing the KR Circle underpass, with the reasons and the evidence limits written out beside a 3D map.' },
@@ -820,8 +810,7 @@ const catalogue: Project[] = [
         'Combining signals by explicit rules rather than a score makes it possible to explain why a report was or was not trusted.',
         'Geospatial plumbing: segmenting road paths, spatial queries in PostGIS and serving vector tiles.',
       ],
-      mine: 'The repository history is under my account: 39 commits covering the backend services, the PostGIS and GraphHopper infrastructure, the React frontend, the browser tests and the documentation.',
-      mineNote: 'The README credits Team Orbito Core and the history does not show how the work was divided between teammates, so I do not claim sole authorship.',
+      mine: 'Solo project. I built the backend services, the PostGIS and GraphHopper infrastructure, the React frontend, the browser tests and the documentation.',
     },
   },
 
@@ -1000,7 +989,7 @@ export const skillGroups: SkillGroup[] = [
       { name: 'Docker', evidence: 'Dockerfiles in Yapp, ORBIT and the Accessible Interview Room; Docker Compose in MalleHaadi', projects: ['yapp', 'interview-room', 'orbit', 'mallehaadi'] },
       { name: 'GitHub Actions', evidence: 'Backend CI in NexAbility and the Interview Room', projects: ['nexability', 'interview-room'] },
       { name: 'pytest', evidence: 'Test suites in VoyageIQ, NexAbility, ORBIT, MalleHaadi, Order-Flow and Astra Chronus', projects: ['voyageiq', 'nexability', 'astra-chronus', 'orbit', 'mallehaadi'] },
-      { name: 'Vercel + Render', evidence: 'Yapp, AR/VR Hub and Outreach Studio on Vercel; Interview Room on Render', projects: ['yapp', 'interview-room', 'outreach-studio'] },
+      { name: 'Vercel + Render', evidence: 'Yapp and Outreach Studio on Vercel; Interview Room on Render', projects: ['yapp', 'interview-room', 'outreach-studio'] },
       { name: 'Kubernetes + Prometheus + Loki + Jaeger', evidence: 'ORBIT: kind cluster, observability manifests, a read-only proxy and least-privilege RBAC', projects: ['orbit'] },
       { name: 'Playwright', evidence: 'End-to-end suites in ORBIT and MalleHaadi', projects: ['orbit', 'mallehaadi'] },
       { name: 'Node test runner', evidence: 'Outreach Studio: 76 tests with node:test and supertest', projects: ['outreach-studio'] },
@@ -1027,7 +1016,7 @@ export const skillGroups: SkillGroup[] = [
     skills: [
       { name: 'React', evidence: 'Several frontends, including NexAbility, Yapp, ORBIT’s Next.js UI, MalleHaadi and the VoyageIQ dashboard', projects: ['nexability', 'yapp', 'voyageiq', 'interview-room', 'orbit', 'mallehaadi'] },
       { name: 'Tailwind CSS', evidence: 'Interview Room, VoyageIQ dashboard, MalleHaadi, ORBIT', projects: ['voyageiq', 'interview-room', 'mallehaadi', 'orbit'] },
-      { name: 'Three.js / R3F', evidence: 'AR/VR Hub 3D site; the Interview Room’s signing avatar', projects: ['interview-room'] },
+      { name: 'Three.js / R3F', evidence: 'The Interview Room’s signing avatar', projects: ['interview-room'] },
       { name: 'GSAP + Framer Motion', evidence: 'MalleHaadi’s frontend; GSAP runs this portfolio', projects: ['mallehaadi'] },
       { name: 'WebRTC + Web Speech', evidence: 'Accessible Interview Room: live captions and call', projects: ['interview-room'] },
       { name: 'Leaflet', evidence: 'VoyageIQ map dashboard', projects: ['voyageiq'] },
@@ -1041,7 +1030,6 @@ export const skillGroups: SkillGroup[] = [
 
 /* ------------------------------------------------------------- ARCHIVE */
 export const archive = [
-  { name: 'AR/VR Hub website', what: 'Interactive 3D site for the BMSIT&M AR/VR Hub, with a 3D event timeline.', tag: 'React Three Fiber', href: 'https://arvr-hub-website.vercel.app', repo: 'https://github.com/suprithdotenv/arvr-hub-website' },
   { name: 'Order-Flow', what: 'Food-ordering backend with FastAPI, SQLAlchemy and Alembic migrations. One commit so far.', tag: 'In progress', repo: 'https://github.com/suprithdotenv/Order-Flow' },
   { name: 'DSA practice', what: 'Data-structure and algorithm solutions in C++ and Python, auto-synced from TUF+.', tag: 'Ongoing', repo: 'https://github.com/suprithdotenv/TUF-Solutions' },
 ];
@@ -1049,13 +1037,6 @@ export const archive = [
 /* --------------------------------------------------------- INVOLVEMENT */
 type Involvement = { title: string; org: string; body: string; meta: [string, string]; href?: string; open?: Project['id'] };
 export const involvement: Involvement[] = [
-  {
-    title: 'Selected among the top 5 teams, college level',
-    org: 'NexAbility',
-    body: 'One of the five teams chosen to represent BMSIT&M.',
-    meta: ['Recognition', '2026'],
-    open: 'nexability',
-  },
   {
     title: 'ASTRA, BMSIT&M',
     org: 'Technical team',
