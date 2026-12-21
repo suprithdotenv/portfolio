@@ -31,7 +31,7 @@ export const seo = {
 export type Link = { label: string; href: string };
 export type FlowNode = { id: string; label: string; sub: string; detail: string };
 export type Pair = { k: string; v: string };
-/** solo: I built it. team: built with others (see `team`). contribution: I added to someone else's project. */
+/** solo: I built it. team: built with others. contribution: I added to someone else's project. */
 export type Role = 'solo' | 'team' | 'contribution';
 export type Shot = { file: string; alt: string }; // file name inside src/assets/shots
 
@@ -45,7 +45,6 @@ export type Project = {
   chapter: string; // the folder's tab
   when: string; // repository evidence for the dates, never project inception
   role: Role;
-  roleLine: string; // one sentence shown at the top of the project: what is mine, what is not
   /** 'map' and 'radar' are drawn from the project's own data; 'diagram' is a schematic built from the code's parameters;
    *  'shots' are real screenshots listed in `shots`. */
   visual: 'map' | 'radar' | 'diagram' | 'shots';
@@ -68,9 +67,6 @@ export type Project = {
     status: { built: string[]; partial: string[]; planned: string[] };
     limits: string[];
     learned: string[];
-    mine?: string;
-    mineNote?: string;
-    team?: Pair[]; // who built which part, where known
   };
 };
 
@@ -86,7 +82,6 @@ const catalogue: Project[] = [
     chapter: 'First steps',
     when: 'Repository activity 20 Aug to 4 Sep 2026',
     role: 'solo',
-    roleLine: 'Solo, tutorial-guided learning project.',
     visual: 'shots',
     shots: [
       { file: 'yapp-live.png', alt: 'Yapp sign-in screen, from the live deployment' },
@@ -164,7 +159,6 @@ const catalogue: Project[] = [
         'Per-user destinations (/user/queue) are what keep a message from reaching anyone but its recipient.',
         'Two ordered Spring Security filter chains, one for /ws and one for the REST API, stop neither from shadowing the other.',
       ],
-      mine: 'My first hands-on backend project. I started from tutorials and learned by implementing and experimenting. I did not design this architecture independently, and the repository does not record which parts follow the tutorials.',
     },
   },
 
@@ -178,7 +172,6 @@ const catalogue: Project[] = [
     chapter: 'Geospatial engineering',
     when: 'First repository 4 Sep 2026 · engine republished 23 Nov 2026',
     role: 'solo',
-    roleLine: 'Solo project. I wrote both versions: the first in Java and Spring Boot, then the Python rewrite.',
     visual: 'map',
     simple: {
       problem: 'A ship can’t sail in a straight line. Continents, canals and narrow straits are in the way.',
@@ -254,7 +247,6 @@ const catalogue: Project[] = [
         'A spatial index (an STRtree) turns a brute-force test against 42,029 polygons into a handful of nearby checks.',
         'Rewriting version 1 in Python changed what was practical: Shapely and NetworkX made geometry validation and corridor refinement far easier than extending a custom Java implementation.',
       ],
-      mine: 'Sole author of both repositories. Built first in Java / Spring Boot, then rebuilt in Python / FastAPI.',
     },
   },
 
@@ -268,7 +260,6 @@ const catalogue: Project[] = [
     chapter: 'Document intelligence',
     when: 'Repository activity 29 Sep to 24 Nov 2026',
     role: 'solo',
-    roleLine: 'Solo project.',
     visual: 'diagram',
     simple: {
       problem: 'Technical PDFs are long, often scanned, and hard to search. Asking an AI is fast, but you can’t tell whether it made the answer up.',
@@ -339,7 +330,6 @@ const catalogue: Project[] = [
         'Asking a model to cite is not verification. A separate check of every claim against the retrieved chunks is.',
         'Chunks that never cross a page boundary make every citation point at a page a person can open.',
       ],
-      mine: 'Sole author.',
     },
   },
 
@@ -353,7 +343,6 @@ const catalogue: Project[] = [
     chapter: 'Defence technology',
     when: 'Fork 23 Oct 2026 · pull request #11 merged 24 Oct 2026',
     role: 'contribution',
-    roleLine: 'Contribution to a team project. My documented part is the IMM-EKF prediction baseline. The simulator is a teammate’s.',
     visual: 'radar',
     simple: {
       problem: 'A drone doesn’t announce where it’s heading. Defending against one means guessing its next moves before it makes them.',
@@ -426,8 +415,6 @@ const catalogue: Project[] = [
         'A tuned filter baseline (IMM-EKF) gives a measuring stick for any learned predictor, so a neural model has to beat something real.',
         'With no guidance after launch, interception quality depends almost entirely on prediction quality, which is why the simulator is built around it.',
       ],
-      mine: 'In ASTRA’s research pipeline repository I wrote the IMM-EKF prediction baseline (706 lines plus 703 lines of tests, merged as PR #11).',
-      mineNote: 'The simulator described above lives in a teammate’s repository, so I don’t claim any of it as my own.',
     },
   },
 
@@ -438,11 +425,9 @@ const catalogue: Project[] = [
     caption: 'Inclusive hiring',
     headline: 'Score the skills.|Not the disclosure.',
     year: '2026',
-    badge: 'Team project',
     chapter: 'Building beyond tutorials',
     when: 'Repository activity 27 Oct to 23 Nov 2026',
     role: 'team',
-    roleLine: 'Team of three. I set up the repository and built the backend platform.',
     visual: 'diagram',
     simple: {
       problem: 'Job platforms rarely say whether a workplace can support someone with a disability, so candidates apply blind or stay quiet.',
@@ -516,13 +501,6 @@ const catalogue: Project[] = [
         'Keeping accessibility as a displayed, separate score avoids both penalising disclosure and hiding gaps.',
         'Rotating refresh tokens against a revocation table limits how long a stolen token is useful.',
       ],
-      team: [
-        { k: 'Suprith Shetty', v: 'Repository setup and the backend platform: APIs, storage, authorization' },
-        { k: 'Apeksha Devadiga', v: 'Frontend' },
-        { k: 'Anushka Uppin', v: 'ML matching service' },
-      ],
-      mine: 'Team of three. I set up the repository and built the backend platform: APIs, storage and authorization. Apeksha Devadiga built the frontend and Anushka Uppin built the ML matching service.',
-      mineNote: 'About 3,800 lines of the backend by git blame.',
     },
   },
 
@@ -537,7 +515,6 @@ const catalogue: Project[] = [
     chapter: 'Engineering for accessibility',
     when: 'Repository activity 2 to 3 Nov 2026',
     role: 'solo',
-    roleLine: 'Solo prototype.',
     visual: 'shots',
     shots: [
       { file: 'room-signing.png', alt: 'Four frames of the 3D avatar mid-sign, from the live Accessible Interview Room' },
@@ -612,8 +589,6 @@ const catalogue: Project[] = [
         'Callbacks in an effect’s dependency list rebuilt the WebGL context on every state change. Loading the model once and using ref-bound callbacks removed the lag.',
         'Speech recognition emits fragments. Deciding when a sentence is finished (punctuation or an 850 ms pause) is a design decision, not a detail.',
       ],
-      mine: 'The sign mappings are mine to document but have not been validated by an ISL signer, so this is not a validated ISL translation system.',
-      mineNote: 'The avatar model is Adobe Mixamo’s Y Bot; redistribution permission has not been established, so it is not bundled here.',
     },
   },
 
@@ -625,11 +600,9 @@ const catalogue: Project[] = [
     caption: 'Incident investigation',
     headline: 'The AI proposes.|The evidence decides.',
     year: '2026',
-    badge: 'Team project',
     chapter: 'Observability and AI',
     when: 'Repository activity 6 to 13 Dec 2026',
     role: 'team',
-    roleLine: 'A team project.',
     visual: 'shots',
     shots: [
       { file: 'orbit-overview.webp', alt: 'The ORBIT Overview page: system health, one critical open incident called Alerts around Cart with its alerting services and evidence counts, and a dependency map of the twelve demo-shop services.' },
@@ -729,7 +702,6 @@ const catalogue: Project[] = [
     chapter: 'Geospatial and community data',
     when: 'Repository activity 15 Dec 2026',
     role: 'solo',
-    roleLine: 'Solo project. I built it myself.',
     visual: 'shots',
     shots: [
       { file: 'mallehaadi-route.jpg', alt: 'The route assessment view: a recommended walking route from KR Market to Cubbon Park in Bengaluru passing the KR Circle underpass, with the reasons and the evidence limits written out beside a 3D map.' },
@@ -810,7 +782,6 @@ const catalogue: Project[] = [
         'Combining signals by explicit rules rather than a score makes it possible to explain why a report was or was not trusted.',
         'Geospatial plumbing: segmenting road paths, spatial queries in PostGIS and serving vector tiles.',
       ],
-      mine: 'Solo project. I built the backend services, the PostGIS and GraphHopper infrastructure, the React frontend, the browser tests and the documentation.',
     },
   },
 
@@ -824,7 +795,6 @@ const catalogue: Project[] = [
     chapter: 'Full-stack with guardrails',
     when: 'Repository activity 11 to 12 Dec 2026',
     role: 'solo',
-    roleLine: 'Solo project.',
     visual: 'shots',
     shots: [
       { file: 'outreach-queue.png', alt: 'The review queue in Outreach Studio (shown under its product name, Reachwise): four template email drafts waiting for review, and one opened with its recipient, subject, body and an automated “Safety pass” result.' },
@@ -910,7 +880,6 @@ const catalogue: Project[] = [
         'Designing for the constraint of a serverless host (a once-a-day cron, short functions) rather than pretending it away.',
         'Writing the limitations down early. The README lists what is not covered, which also shows what to test next.',
       ],
-      mine: 'Sole author, covering the API, the database schema and migration, the frontend, the safety and sequencing logic, the tests and the Vercel deployment.',
     },
   },
 

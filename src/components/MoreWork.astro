@@ -18,7 +18,7 @@ import { more, roleLabel } from '../data/site';
           </div>
           <h3>{p.name}</h3>
           <p class="cat">{p.caption}</p>
-          <p class="txt">{p.roleLine}</p>
+          <p class="txt">{p.simple.does}</p>
           <ul class="tag-list" aria-label={`${p.name} technologies`}>{p.deep.stack.slice(0, 4).map((s) => <li class="tag">{s.k}</li>)}</ul>
           <div class="act">
             <button type="button" class="deep" data-open={p.id} aria-haspopup="dialog">Read the case study <span aria-hidden="true">↗</span></button>

@@ -24,7 +24,7 @@ const sty = (id: string) => `--paper:${skin[id].paper};--back:${skin[id].back};-
         <p class="chip" data-reveal>Project files</p>
         <h2 class="h2" id="files-h" data-words>Open a folder.<br /><span class="tone">Step inside the project.</span></h2>
       </div>
-      <p class="lead" data-reveal>Six projects: what I built alone, what I built with teams, and how. Open a folder for the short version, then take the deep dive for the architecture and my part in it.</p>
+      <p class="lead" data-reveal>Six projects: what I built alone, what I built with teams, and how. Open a folder for the short version, then take the deep dive for the architecture and decisions.</p>
     </div>
   </div>
 
@@ -90,11 +90,6 @@ const sty = (id: string) => `--paper:${skin[id].paper};--back:${skin[id].back};-
               <article class="cd cd-stk" data-cd>
                 <h4>Built with</h4>
                 <ul class="stk">{p.deep.stack.slice(0, 8).map((x) => <li><i class="sw" aria-hidden="true"></i><b>{x.k}</b><span>{x.v}</span></li>)}</ul>
-              </article>
-
-              <article class="cd cd-min" data-cd>
-                <h4>My part</h4>
-                <p>{p.roleLine}</p>
               </article>
 
               <article class="cd cd-cta" data-cd>
@@ -172,14 +167,14 @@ const sty = (id: string) => `--paper:${skin[id].paper};--back:${skin[id].back};-
   .fo-clone .fd-front { transition: none; }
 
   .set { display: grid; gap: 0.75rem; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(11.5rem, 1fr)); min-height: calc(100svh - 5.3rem); }
-  .set[data-set='voyageiq']        { grid-template-areas: 'vis vis vis vis ttl ttl' 'vis vis vis vis wha wha' 'dock flo flo stk min cta'; }
-  .set[data-set='orbit']           { grid-template-areas: 'ttl ttl vis vis vis vis' 'wha wha vis vis vis vis' 'dock flo flo stk min cta'; }
-  .set[data-set='mallehaadi']      { grid-template-areas: 'vis vis vis ttl ttl ttl' 'vis vis vis wha wha wha' 'dock flo flo stk min cta'; }
-  .set[data-set='retrieva']        { grid-template-areas: 'vis vis ttl ttl ttl ttl' 'vis vis wha wha stk stk' 'dock flo flo flo min cta'; }
-  .set[data-set='nexability']      { grid-template-areas: 'dock ttl ttl ttl wha wha' 'vis vis vis flo flo flo' 'vis vis vis stk min cta'; }
-  .set[data-set='outreach-studio'] { grid-template-areas: 'ttl ttl ttl wha wha dock' 'vis vis vis flo flo flo' 'vis vis vis stk min cta'; }
+  .set[data-set='voyageiq']        { grid-template-areas: 'vis vis vis vis ttl ttl' 'vis vis vis vis wha wha' 'dock flo flo stk stk cta'; }
+  .set[data-set='orbit']           { grid-template-areas: 'ttl ttl vis vis vis vis' 'wha wha vis vis vis vis' 'dock flo flo stk stk cta'; }
+  .set[data-set='mallehaadi']      { grid-template-areas: 'vis vis vis ttl ttl ttl' 'vis vis vis wha wha wha' 'dock flo flo stk stk cta'; }
+  .set[data-set='retrieva']        { grid-template-areas: 'vis vis ttl ttl ttl ttl' 'vis vis wha wha stk stk' 'dock flo flo flo cta cta'; }
+  .set[data-set='nexability']      { grid-template-areas: 'dock ttl ttl ttl wha wha' 'vis vis vis flo flo flo' 'vis vis vis stk stk cta'; }
+  .set[data-set='outreach-studio'] { grid-template-areas: 'ttl ttl ttl wha wha dock' 'vis vis vis flo flo flo' 'vis vis vis stk stk cta'; }
   .cd-ttl { grid-area: ttl; } .cd-vis { grid-area: vis; } .cd-wha { grid-area: wha; } .cd-flo { grid-area: flo; }
-  .cd-stk { grid-area: stk; } .cd-min { grid-area: min; } .cd-cta { grid-area: cta; } .fo-dock { grid-area: dock; }
+  .cd-stk { grid-area: stk; } .cd-cta { grid-area: cta; } .fo-dock { grid-area: dock; }
 
   .cd { position: relative; min-width: 0; min-height: 0; border-radius: 10px; padding: 0.85rem 1rem; overflow: hidden; background: #f6f6f6; color: #121212; will-change: transform; box-shadow: 0 18px 40px -20px #000c; }
   .cd h4 { font: 500 0.75rem var(--mono); letter-spacing: 0.03em; opacity: 0.7; margin-bottom: 0.3rem; }
@@ -213,9 +208,6 @@ const sty = (id: string) => `--paper:${skin[id].paper};--back:${skin[id].back};-
   .stk b { font-size: 0.8rem; letter-spacing: -0.02em; line-height: 1.2; }
   .stk span { grid-column: 2; font: 500 0.75rem/1.35 var(--mono); color: #4d4d4d; }
   .stk li:hover .sw { transform: translateY(0.02rem) scale(1.5); }
-  .cd-min { background: #242424; color: #f1f1f1; border: 1px solid #ffffff1f; }
-  .cd-min h4 { color: #ffb59e; opacity: 1; }
-  .cd-min p { font-size: 0.78rem; }
   .cd-cta { background: var(--accent-ui); color: #fff; display: grid; align-content: space-between; gap: 0.7rem; }
   .deep { display: inline-flex; justify-content: space-between; align-items: center; gap: 0.6rem; padding: 0.7rem 0.9rem; border-radius: 8px; background: #fff; color: #121212; font-weight: 700; font-size: 0.86rem; text-align: left; transition: transform 0.35s var(--ease); }
   .deep:hover { transform: translateY(-2px); }
@@ -230,7 +222,7 @@ const sty = (id: string) => `--paper:${skin[id].paper};--back:${skin[id].back};-
     .set { display: flex; flex-direction: column; min-height: 0; }
     .cd { flex: none; }
     .cd-vis { min-height: 15rem; }
-    .cd-ttl { order: 1; } .cd-vis { order: 2; } .cd-wha { order: 3; } .cd-flo { order: 4; } .cd-stk { order: 5; } .cd-min { order: 6; } .cd-cta { order: 7; }
+    .cd-ttl { order: 1; } .cd-vis { order: 2; } .cd-wha { order: 3; } .cd-flo { order: 4; } .cd-stk { order: 5; } .cd-cta { order: 6; }
     .fo-dock { order: 0; height: 5.5rem; }
     .fv .frames { grid-template-columns: repeat(2, 1fr); }
   }

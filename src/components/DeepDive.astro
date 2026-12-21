@@ -26,7 +26,7 @@ const chapters = [['over', 'Overview'], ['arch', 'Architecture'], ['flow', 'Work
           <p class="note">{pos.group === 'featured' ? `${pos.n} / ${pos.of}` : `More work ${pos.n} / ${pos.of}`} · {p.year}{p.badge ? ` · ${p.badge}` : ''}</p>
           <h2 class="dd-title display" id={`dd-t-${p.id}`}>{p.name}</h2>
           <p class="dd-sub h3">{l1} <span class="tone">{l2}</span></p>
-          <p class="dd-role"><span class:list={['role', `role-${p.role}`]}>{roleLabel[p.role]}</span><span>{p.roleLine}</span></p>
+          <p class="dd-role"><span class:list={['role', `role-${p.role}`]}>{roleLabel[p.role]}</span></p>
           <p class="dd-lede">{p.simple.does}</p>
           <p class="dd-links">{p.links.map((l) => <a class="link-u" href={l.href} rel="noopener" target="_blank">{l.label}<span class="sr-only"> (opens in a new tab)</span> ↗</a>)}</p>
         </header>
@@ -71,18 +71,6 @@ const chapters = [['over', 'Overview'], ['arch', 'Architecture'], ['flow', 'Work
             <div><h3 class="h3">The <span class="tone">problem</span></h3><p class="body-t">{p.simple.problem}</p></div>
             <div><h3 class="h3">Why I <span class="tone">built it</span></h3><p class="body-t">{p.deep.motivation}</p></div>
           </div>
-          {p.deep.mine && (
-          <div class="mine">
-            <p class="chip">My part</p>
-            <p class="mine-t">{p.deep.mine}</p>
-            {p.deep.mineNote && <p class="small muted">{p.deep.mineNote}</p>}
-            {p.deep.team && (
-              <dl class="team" aria-label="Who built what">
-                {p.deep.team.map((t) => <div><dt>{t.k}</dt><dd>{t.v}</dd></div>)}
-              </dl>
-            )}
-          </div>
-          )}
         </section>
 
         <section class="dd-sec dd-arch on-dark wrap" id={`${p.id}-arch`} data-flow>
@@ -259,10 +247,6 @@ const chapters = [['over', 'Overview'], ['arch', 'Architecture'], ['flow', 'Work
   .learned { display: grid; gap: 0; max-width: 62rem; counter-reset: l; }
   .learned li { counter-increment: l; position: relative; padding: 1rem 0 1rem 3.2rem; border-top: 1px solid var(--rule); line-height: 1.5; }
   .learned li::before { content: counter(l); position: absolute; left: 0; top: 0.85rem; width: 1.9rem; height: 1.9rem; border-radius: 50%; border: 1.5px solid var(--ink); display: grid; place-items: center; font-size: 0.78rem; font-weight: 700; }
-  .mine { background: var(--ink); color: #fff; border-radius: var(--radius); padding: clamp(1.4rem, 3vw, 2.6rem); display: grid; gap: 1rem; justify-items: start; }
-  .mine .chip { background: var(--ink-2); color: #fff; border-color: #333; }
-  .mine-t { font-size: clamp(1.2rem, 2.2vw, 2rem); line-height: 1.25; letter-spacing: -0.03em; max-width: 36ch; font-weight: 600; }
-  .mine .muted { color: #a9a9a9; }
   .dd-foot { padding-block: 3rem 6rem; }
   .next { width: 100%; text-align: left; display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 0.3rem 1rem; border-top: 2px solid var(--ink); padding-top: 1.4rem; transition: color 0.3s; }
   .next small { grid-column: 1 / -1; font-size: 0.78rem; color: var(--tone); font-weight: 600; }
