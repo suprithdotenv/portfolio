@@ -9,17 +9,15 @@ type Opts = {
   gsap: typeof gsap;
   getLenis: () => Lenis | null;
   reduce: boolean;
-  mountRadar: (c: HTMLCanvasElement, reduce: boolean) => () => void;
 };
 
 const $$ = <T extends Element = HTMLElement>(s: string, c: ParentNode = document) => Array.from(c.querySelectorAll<T>(s));
 
-export function initDeepDive({ gsap, getLenis, reduce, mountRadar }: Opts) {
+export function initDeepDive({ gsap, getLenis, reduce }: Opts) {
   const dialogs = new Map<string, HTMLDialogElement>();
   $$<HTMLDialogElement>('dialog[data-dd]').forEach((d) => dialogs.set(d.dataset.dd!, d));
   let current: string | null = null;
   let opener: HTMLElement | null = null;
-  const radars = new Map<string, () => void>();
   const stoppers = new Map<string, () => void>();
 
   /* ---- architecture diagram: select a node, or trace the whole flow ---- */
@@ -98,9 +96,6 @@ export function initDeepDive({ gsap, getLenis, reduce, mountRadar }: Opts) {
     scroller.scrollTop = 0;
     current = id;
     if (!o.fromHash) history.pushState({ dd: id }, '', `#explore=${id}`);
-
-    const cv = dlg.querySelector<HTMLCanvasElement>('canvas[data-radar-dd]');
-    if (cv && !radars.has(id)) radars.set(id, mountRadar(cv, reduce));
 
     const settle = () => { if (prev && prev !== dlg) { stoppers.get(prev.dataset.dd!)?.(); prev.close(); } dlg.querySelector<HTMLElement>('[data-dd-close]')?.focus({ preventScroll: true }); };
     if (reduce) { settle(); return; }

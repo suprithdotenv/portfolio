@@ -36,7 +36,7 @@ export type Role = 'solo' | 'team' | 'contribution';
 export type Shot = { file: string; alt: string }; // file name inside src/assets/shots
 
 export type Project = {
-  id: 'voyageiq' | 'orbit' | 'mallehaadi' | 'retrieva' | 'nexability' | 'outreach-studio' | 'yapp' | 'astra-chronus' | 'interview-room';
+  id: 'voyageiq' | 'orbit' | 'mallehaadi' | 'retrieva' | 'nexability' | 'outreach-studio' | 'yapp' | 'interview-room';
   name: string;
   caption: string; // reference-style chip: ● NAME  /category
   headline: string; // two-tone: line one / line two
@@ -45,9 +45,9 @@ export type Project = {
   chapter: string; // the folder's tab
   when: string; // repository evidence for the dates, never project inception
   role: Role;
-  /** 'map' and 'radar' are drawn from the project's own data; 'diagram' is a schematic built from the code's parameters;
+  /** 'map' is drawn from the project's own data; 'diagram' is a schematic built from the code's parameters;
    *  'shots' are real screenshots listed in `shots`. */
-  visual: 'map' | 'radar' | 'diagram' | 'shots';
+  visual: 'map' | 'diagram' | 'shots';
   shots?: Shot[];
   simple: { problem: string; does: string };
   note?: string; // honest caption under the visual
@@ -329,91 +329,6 @@ const catalogue: Project[] = [
         'Retrieval has two jobs: a fast bi-encoder finds candidates (recall), a cross-encoder picks the best (precision).',
         'Asking a model to cite is not verification. A separate check of every claim against the retrieved chunks is.',
         'Chunks that never cross a page boundary make every citation point at a page a person can open.',
-      ],
-    },
-  },
-
-  /* --------------------------------------------------------- ASTRA CHRONUS */
-  {
-    id: 'astra-chronus',
-    name: 'ASTRA Chronus',
-    caption: 'Predictive defence systems',
-    headline: 'Predict the threat.|Before it moves.',
-    year: '2026',
-    chapter: 'Defence technology',
-    when: 'Fork 23 Oct 2026 · pull request #11 merged 24 Oct 2026',
-    role: 'contribution',
-    visual: 'radar',
-    simple: {
-      problem: 'A drone doesn’t announce where it’s heading. Defending against one means guessing its next moves before it makes them.',
-      does: 'ASTRA Chronus is a simulation that tracks a drone, predicts its path, scores how dangerous it looks, and plans interceptions on a radar console.',
-    },
-    note: 'Schematic drawn for this site to show the pipeline. It is not a screenshot of the application.',
-    links: [
-      { label: 'Simulator on GitHub', href: 'https://github.com/reyyishreyas/Astra-chronus-ai-' },
-      { label: 'ASTRA research pipeline', href: 'https://github.com/ASTRA-BMSIT/astra-chronus' },
-    ],
-    deep: {
-      kicker: 'Collaborative project · ASTRA team, BMSIT&M',
-      motivation:
-        'A collaborative engineering project developed with the ASTRA team at BMSIT, exploring predictive intelligence, autonomous systems and counter-UAS simulation. The idea: do not only react to where a drone is, anticipate where it is going.',
-      flowTitle: 'One tick of the simulation (0.1 s)',
-      flow: [
-        { id: 'motion', label: 'Drone motion', sub: '5 flight behaviours', detail: 'A generator advances the drone along a precomputed path: normal flight, loitering, hovering, evasive movement or fast approach.' },
-        { id: 'radar', label: 'Radar telemetry', sub: '50-frame window', detail: 'Noisy position readings are collected into a sliding window of 50 frames: position, velocity, acceleration, speed, heading, turn rate and curvature.' },
-        { id: 'class', label: 'Behaviour class', sub: 'rule-based heuristics', detail: 'Thresholds on speed, displacement and altitude variance label the flight mode. A neural classifier (Conv + BiGRU) is defined in the code but is not trained or shipped; the running system uses the rules.' },
-        { id: 'threat', label: 'Threat score', sub: '0–100 · LOW to CRITICAL', detail: 'Base score for the behaviour, plus classifier confidence, speed, proximity to the protected zone and manoeuvre variance. The total is clipped to 100 and mapped to a level.' },
-        { id: 'gru', label: 'GRU prediction', sub: '100 future waypoints', detail: 'After 50 frames of tracking, a 2-layer GRU (128 hidden units) predicts the path ahead, rolled out in batches. If the model can’t load, a kinematic fallback takes over and the API reports which one produced the path.' },
-        { id: 'aim', label: 'Aim points', sub: 'time-of-flight matching', detail: 'For each predicted waypoint, compare when the drone gets there with how long a missile would take. The points where those times agree become aim points.' },
-        { id: 'fire', label: 'Interceptors', sub: 'sequential · up to 9', detail: 'Virtual interceptors launch one at a time at 220 m/s along a straight line to their aim point. A hit is within 35 m. If all nine miss, or the drone reaches its destination, the mission fails.' },
-        { id: 'ui', label: 'Radar console', sub: 'React + Vite · 3D canvas', detail: 'A mission-control UI polls the API each tick and draws live tracking, predicted paths, threat zones, interceptor paths and engagement status, with a threat timeline chart.' },
-      ],
-      workflowTitle: 'Mission phases',
-      workflow: [
-        'TRACKING (ticks 1–49): build the 50-frame telemetry window.',
-        'PREDICTING (tick 50 onward): the GRU predicts 100 future waypoints and aim points are computed.',
-        'INTERCEPT_FIRED: interceptors launch sequentially, one per target priority.',
-        'TARGET_NEUTRALIZED: a hit within 35 m removes the drone from the airspace.',
-        'FAILED: all nine miss, or the drone reaches its destination.',
-      ],
-      algorithms: [
-        { k: 'Threat score', v: 'base(behaviour: 10 to 85) + 20 × confidence + speed (≤ 15) + proximity (≤ 15, linear across a 500 m zone) + manoeuvre variance (≤ 10), clipped to 100. LOW under 30, MEDIUM from 30, HIGH from 55, CRITICAL from 80.' },
-        { k: 'Aim by time of flight', v: 'For each predicted point i, the drone arrives at (i + 1) × 0.1 s and a missile needs distance ÷ 220 m/s. The points with the smallest time error, kept apart from each other, become the aim points.' },
-        { k: 'Long-horizon rollout', v: 'The GRU predicts a step at a time. For 100 steps it works in batches of 50, rebuilding velocity, acceleration, heading and turn rate from its own predictions so the next batch sees consistent inputs.' },
-      ],
-      decisions: [
-        { k: 'Aim where it will be', v: 'Interceptors fly a straight line to a predicted point instead of chasing the current position. There is no guidance after launch, so the quality of the prediction decides the outcome.' },
-        { k: 'A fallback that keeps the simulation alive', v: 'If the GRU fails, a kinematic extrapolator (median acceleration plus a coordinated-turn estimate) takes over, and the response labels the source as “model” or “kinematic_fallback”.' },
-        { k: 'Sequential interception', v: 'Interceptors launch one at a time. The next one only goes once the previous has hit or missed, instead of firing every aim point at once.' },
-      ],
-      challenges: [
-        { k: 'No real data', v: 'The model was trained on about 30,000 synthetically generated trajectories (roughly 25 GB, kept outside GitHub). Everything it knows comes from simulated flight physics.' },
-        { k: 'Honest limits', v: 'The classifier is rule-based at runtime, some UI labels still say “LSTM” although the production model is a GRU, and there is no CI or Docker yet. The README says so itself.' },
-      ],
-      build: [
-        { k: 'Backend', v: 'FastAPI with /api/init, /api/step, /api/reset and /api/health. PyTorch for the model, NumPy and pandas for data, scikit-learn for scaling.' },
-        { k: 'Frontend', v: 'React + Vite console with a 3D canvas radar view and a threat timeline chart.' },
-        { k: 'Training', v: 'AdamW with cosine annealing, 40 epochs, batch 128, early stopping. The demo needs only an 854 KB checkpoint.' },
-      ],
-      stack: [
-        { k: 'PyTorch', v: 'GRU trajectory model' },
-        { k: 'FastAPI', v: 'simulation API' },
-        { k: 'NumPy', v: 'telemetry + physics' },
-        { k: 'React + Vite', v: 'radar console' },
-      ],
-      status: {
-        built: ['Tick-based simulation', 'Five drone behaviours', 'GRU path prediction', 'Rule-based classification', 'Threat scoring', 'Interceptor simulation', '3D radar console'],
-        partial: ['Neural behaviour classifier: defined, not trained'],
-        planned: ['Real-sensor integration is out of scope: this is a simulation'],
-      },
-      limits: [
-        'The behaviour classifier is rule-based at runtime; the neural version is defined but not trained.',
-        'The model was trained on synthetic trajectories only; there is no real flight data.',
-        'Some interface labels still say “LSTM” although the production model is a GRU. There is no CI or Docker yet.',
-      ],
-      learned: [
-        'A tuned filter baseline (IMM-EKF) gives a measuring stick for any learned predictor, so a neural model has to beat something real.',
-        'With no guidance after launch, interception quality depends almost entirely on prediction quality, which is why the simulator is built around it.',
       ],
     },
   },
@@ -887,7 +802,7 @@ const catalogue: Project[] = [
 
 /* Featured projects appear as folders, in this order. The rest appear under "More work". Order is editorial, not chronological. */
 export const featuredIds: Project['id'][] = ['voyageiq', 'orbit', 'mallehaadi', 'retrieva', 'nexability', 'outreach-studio'];
-export const moreIds: Project['id'][] = ['yapp', 'interview-room', 'astra-chronus'];
+export const moreIds: Project['id'][] = ['yapp', 'interview-room'];
 const byId = (id: Project['id']) => catalogue.find((p) => p.id === id)!;
 export const featured: Project[] = featuredIds.map(byId);
 export const more: Project[] = moreIds.map(byId);
@@ -954,7 +869,7 @@ export const skillGroups: SkillGroup[] = [
       { name: 'Git + GitHub', evidence: 'All repositories, with pull-request review', projects: [] },
       { name: 'Docker', evidence: 'Dockerfiles in Yapp, ORBIT and the Accessible Interview Room; Docker Compose in MalleHaadi', projects: ['yapp', 'interview-room', 'orbit', 'mallehaadi'] },
       { name: 'GitHub Actions', evidence: 'Backend CI in NexAbility and the Interview Room', projects: ['nexability', 'interview-room'] },
-      { name: 'pytest', evidence: 'Test suites in VoyageIQ, NexAbility, ORBIT, MalleHaadi and Astra Chronus', projects: ['voyageiq', 'nexability', 'astra-chronus', 'orbit', 'mallehaadi'] },
+      { name: 'pytest', evidence: 'Test suites in VoyageIQ, NexAbility, ORBIT and MalleHaadi', projects: ['voyageiq', 'nexability', 'orbit', 'mallehaadi'] },
       { name: 'Vercel + Render', evidence: 'Yapp and Outreach Studio on Vercel; Interview Room on Render', projects: ['yapp', 'interview-room', 'outreach-studio'] },
       { name: 'Kubernetes + Prometheus + Loki + Jaeger', evidence: 'ORBIT: kind cluster, observability manifests, a read-only proxy and least-privilege RBAC', projects: ['orbit'] },
       { name: 'Playwright', evidence: 'End-to-end suites in ORBIT and MalleHaadi', projects: ['orbit', 'mallehaadi'] },
@@ -966,7 +881,6 @@ export const skillGroups: SkillGroup[] = [
     skills: [
       { name: 'Dijkstra / A*', evidence: 'VoyageIQ routing on a global ocean graph', projects: ['voyageiq'] },
       { name: 'Computational geometry', evidence: 'Shapely + STRtree validation against 42,029 polygons', projects: ['voyageiq'] },
-      { name: 'Kalman filtering', evidence: 'IMM-EKF prediction baseline in ASTRA’s research pipeline', projects: ['astra-chronus'] },
       { name: 'RAG', evidence: 'Retrieva: retrieve, rerank, answer, verify', projects: ['retrieva'] },
       { name: 'OCR', evidence: 'Retrieva: Tesseract fallback for scanned pages', projects: ['retrieva'] },
       { name: 'Semantic search', evidence: 'MiniLM and E5 embeddings in Retrieva and NexAbility', projects: ['retrieva', 'nexability'] },
@@ -997,5 +911,5 @@ export const involvement: Involvement[] = [
 export const tickerGroups: { label: string; items: string[] }[] = [
   { label: 'Languages', items: ['Java', 'Python', 'C++'] },
   { label: 'Backend and data', items: ['FastAPI', 'Spring Boot', 'Express', 'PostgreSQL', 'PostGIS', 'Supabase', 'WebSockets', 'Docker'] },
-  { label: 'Methods', items: ['Dijkstra', 'RAG', 'Anomaly detection', 'Kalman filters'] },
+  { label: 'Methods', items: ['Dijkstra', 'RAG', 'Anomaly detection'] },
 ];

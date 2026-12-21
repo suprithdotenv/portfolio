@@ -38,16 +38,6 @@ const frames = [['CONNECT', 'JWT verified'], ['SEND /app/chat', 'stored as SENT'
       {funnel.map(([a, b], k) => <li style={`--w:${[100, 74, 48, 30][k]}%`} data-bar><b>{a}</b>{full && <span>{b}</span>}</li>)}
     </ol>
   )}
-  {id === 'astra-chronus' && (
-    <svg viewBox="0 0 400 260" role={full ? 'img' : undefined} aria-label={full ? 'Schematic: a tracked path, a predicted path, and an interception point.' : undefined} aria-hidden={full ? undefined : 'true'}>
-      <rect width="400" height="260" fill="#121212" />
-      <path d="M20 200 C 90 60, 190 60, 250 120" fill="none" stroke="#fff" stroke-width="2" data-draw />
-      <path d="M250 120 C 290 160, 330 175, 380 170" fill="none" stroke="#ed3f03" stroke-width="2" stroke-dasharray="6 6" />
-      <circle cx="250" cy="120" r="5" fill="#fff" /><circle cx="338" cy="172" r="9" fill="none" stroke="#ed3f03" stroke-width="2" /><circle cx="338" cy="172" r="2.5" fill="#ed3f03" />
-      <path d="M60 240 L 338 172" stroke="#8a8a8a" stroke-width="1.5" stroke-dasharray="2 5" />
-      {full && <text x="18" y="24" fill="#bbb" font-size="11" font-family="monospace">track · predict · aim · intercept</text>}
-    </svg>
-  )}
   {id === 'nexability' && (
     <div class="nx">
       {full && (
@@ -101,7 +91,6 @@ const frames = [['CONNECT', 'JWT verified'], ['SEND /app/chat', 'stored as SENT'
   .fv.mini .fun li { padding: 0.28rem 0.5rem; min-width: 3rem; flex-wrap: nowrap; }
   .fv.mini .fun b { font-size: 0.66rem; }
 
-  .fv-astra-chronus svg { display: block; }
 
   .fv .nx { display: grid; gap: 0.6rem; align-content: center; padding: 0.9rem; background: #1c1c1c; color: #fff; height: 100%; }
   .fv .nx .lane { background: #2a2a2a; border-radius: 4px; padding: 0.6rem 0.75rem; display: grid; gap: 0.2rem; }

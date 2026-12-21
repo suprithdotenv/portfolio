@@ -8,7 +8,6 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
 import Lenis from 'lenis';
 import { initPortrait, type Portrait } from './portrait';
-import { mountRadar } from './radar';
 import { initDeepDive } from './deepdive';
 import { initSkills } from './skills';
 import { kinetic, kineticText } from './kinetic';
@@ -325,9 +324,8 @@ async function boot() {
   smooth(); // Lenis first: the intro stops it while the overlay plays
   const introDone = intro(); // starts the overlay animation right now; its later stages wait on the portrait
   clock(); anchors(); nav();
-  deep = initDeepDive({ gsap, getLenis: () => lenis, reduce, mountRadar });
+  deep = initDeepDive({ gsap, getLenis: () => lenis, reduce });
   initSkills({ gsap, reduce, fine, openProject: (id) => deep?.open(id) });
-  $$<HTMLCanvasElement>('canvas[data-radar]').forEach((c) => mountRadar(c, reduce));
   reveals(); kineticHeadings(); initFolders({ getLenis: () => lenis, reduce, fine }); initAbout({ gsap, reduce, fine }); contact(); crowd(); magnets(); floats();
   await introDone;
   if (reduce && location.hash.startsWith('#explore=')) deep?.openFromHash();
